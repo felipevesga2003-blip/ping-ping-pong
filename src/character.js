@@ -1345,5 +1345,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
     for (const o of owned) o.dispose && o.dispose();
   }
 
-  return { root, sync, setFirstPerson, setOpacity, dispose, look };
+  // puntos de anclaje para accesorios externos (los jueces disfrazados): manos, torso y la forma del cuerpo
+  const anchors = { hand, offHand, torso, H, R, surf, zAt };
+  return { root, sync, setFirstPerson, setOpacity, dispose, look, anchors };
 }
