@@ -126,7 +126,8 @@ export const SFX = {
 let ambT = null, ambId = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const AMB = {
-  park: () => { if (Math.random() < 0.5) { const f = rnd(2300, 3200); tone(f, 0.08, 'sine', 0.025, f * 1.25); tone(f * 1.1, 0.07, 'sine', 0.02, f * 1.35, 0.12); } return rnd(1.6, 4); },
+  // pabellón: murmullo grave del público y obturadores de cámara a ráfagas
+  hall: () => { noise(2.2, 0.022, 420, { attack: 0.8, q: 0.4, type: 'lowpass' }); if (Math.random() < 0.55) { const n = 1 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) noise(0.03, 0.035, 3800, { delay: k * 0.11 }); } return rnd(1.4, 2.6); },
   favela: () => { tone(70, 0.22, 'sine', 0.07, 50); tone(70, 0.18, 'sine', 0.05, 50, 0.36); noise(0.04, 0.02, 5200, { delay: 0.18 }); noise(0.04, 0.02, 5200, { delay: 0.27 }); return 0.72; },
   beach: () => { noise(3.2, 0.045, 520, { attack: 1.3, q: 0.3, type: 'lowpass' }); if (Math.random() < 0.25) tone(1700, 0.25, 'triangle', 0.015, 1300, 1.2); return rnd(4.5, 6); },
   olympic: () => { noise(2.8, 0.022, 900, { attack: 0.8, q: 0.4 }); return 2.2; },

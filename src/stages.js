@@ -7,6 +7,7 @@
 // =============================================================
 import * as THREE from 'three';
 import { toon, box, sphere, cyl, outlineMat, GRAD } from './models.js';
+import { G } from './game.js';   // el marcador del pabellón muestra el resultado en directo
 
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -106,35 +107,153 @@ function miniBean(color, s = 1) {
 }
 
 // =============================================================
-//  1 · PARQUE
+//  1 · PABELLÓN PONGLÍMPICO — tenis de mesa olímpico de interior:
+//  pabellón a oscuras, pista azul celeste bajo los focos, vallas rojas,
+//  marcador electrónico en directo, tanteador de tarjetas, fotógrafos
+//  con flashes y el techo lleno de focos.
 // =============================================================
-function buildPark(g) {
-  for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * TAU + rnd(-0.07, 0.07), d = rnd(12, 18);
-    const tr = new THREE.Group();
-    const trunk = cyl(0.14, 0.2, 1.2, 0x9c6b43, 0.03, false); trunk.position.y = 0.6; tr.add(trunk);
-    const greens = [0x5fd36e, 0x4cc38a, 0x86e07a];
-    const c1 = sphere(0.9, greens[i % 3], 0.05, false); c1.position.y = 1.75; tr.add(c1);
-    const c2 = sphere(0.6, greens[(i + 1) % 3], 0.05, false); c2.position.set(0.5, 2.2, 0.1); tr.add(c2);
-    tr.scale.setScalar(rnd(0.8, 1.4)); tr.position.copy(ring(a, d)); g.add(tr);
+const HALL_FONT = '"Dela Gothic One", "Arial Black", sans-serif', HALL_JOST = '700 {s}px "Jost", "Futura", sans-serif';
+// emblema propio: sol rojo con una pala y la bola (nada de logos reales)
+function hallEmblem(g, cx, cy, r, ink = '#ffffff') {
+  g.fillStyle = '#E8301F'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(cx - r * 0.12, cy + r * 0.05); g.rotate(-0.6);
+  g.fillStyle = ink; g.beginPath(); g.ellipse(0, -r * 0.18, r * 0.36, r * 0.4, 0, 0, Math.PI * 2); g.fill();
+  g.fillRect(-r * 0.07, r * 0.15, r * 0.14, r * 0.42); g.restore();
+  g.fillStyle = '#FFC629'; g.beginPath(); g.arc(cx + r * 0.48, cy - r * 0.42, r * 0.14, 0, Math.PI * 2); g.fill();
+}
+function buildHall(g, ctx) {
+  // ---- pared del fondo con el gran rótulo del torneo ----
+  const wallTex = canvasTex(2048, 512, (c, w, h) => {
+    c.fillStyle = '#0a0d1c'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(160,180,255,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, h * 0.55 + Math.random() * h * 0.45, 3, 3); }
+    hallEmblem(c, 330, 190, 120);
+    c.fillStyle = '#c9d4f2'; let fs = 170; c.textBaseline = 'middle'; do { c.font = `400 ${fs}px ${HALL_FONT}`; fs -= 6; } while (c.measureText('PONGLÍMPICOS 2026').width > w - 560 && fs > 40); c.fillText('PONGLÍMPICOS 2026', 500, 200);
+  });
+  const wall = M(new THREE.PlaneGeometry(34, 8.5), glow(0xffffff, { map: wallTex }), 0, 6.2, -15.5, g);
+  // ---- graderío alto a oscuras (siluetas) a los lados y al fondo ----
+  const shadowFans = [];
+  for (let i = 0; i < 260; i++) {
+    const side = i % 3, row = Math.floor(Math.random() * 7);
+    const x = side === 2 ? rnd(-12, 12) : (side ? 1 : -1) * (8.4 + row * 0.9), z = side === 2 ? -10.5 - row * 0.8 : rnd(-9, 9);
+    shadowFans.push({ x, y: 1.6 + row * 0.55, z, s: rnd(0.8, 1.1), c: pick([0x2a3152, 0x232a48, 0x30385c, 0x1f2540]) });
   }
-  const clouds = [];
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * TAU;
-    clouds.push({ cl: cloud(g, Math.sin(a) * 30, rnd(9, 14), Math.cos(a) * 30), a, speed: rnd(0.1, 0.25) });
-  }
+  inst(new THREE.CapsuleGeometry(0.2, 0.22, 4, 8), ownToon(0xffffff), shadowFans, g);
+  for (const sx of [-1, 1]) { const stand = box(4.6, 4.8, 20, 0x161b30, 0, false); stand.position.set(sx * 10.2, 1.2, 0); stand.rotation.z = sx * 0.5; g.add(stand); }
+  const backStand = box(26, 5, 4, 0x161b30, 0, false); backStand.position.set(0, 1.4, -12); backStand.rotation.x = -0.5; g.add(backStand);
+
+  // ---- techo: dos cerchas con focos y conos de luz ----
+  const trussCol = 0x3a4060;
   for (const sx of [-1, 1]) {
-    const post = cyl(0.07, 0.07, 2.4, 0x24120f, 0.015); post.position.set(sx * 3.3, 1.2, -5.6); g.add(post);
-    const lamp = sphere(0.18, 0xfff3b0, 0.02, false); lamp.position.set(sx * 3.3, 2.5, -5.6); g.add(lamp);
+    const beam = box(0.16, 0.16, 12, trussCol, 0.02, false); beam.position.set(sx * 3.4, 6.6, -0.5); g.add(beam);
+    const beam2 = box(0.16, 0.16, 12, trussCol, 0.02, false); beam2.position.set(sx * 3.4, 6.95, -0.5); g.add(beam2);
+    for (let k = 0; k < 7; k++) { const d = box(0.05, 0.38, 0.05, trussCol, 0, false); d.position.set(sx * 3.4, 6.78, -6.2 + k * 1.9); d.rotation.x = k % 2 ? 0.7 : -0.7; g.add(d); }
   }
-  const cols = [0xffc93c, 0xff5a6e, 0x3ee0b0, 0x3b9bff, 0xffffff, 0x8b6cff];
-  const pg = new THREE.ConeGeometry(0.09, 0.22, 3);
-  for (let i = 0; i < 22; i++) {
-    const p = M(pg, toon(cols[i % cols.length]), -3.1 + i * (6.2 / 21), 2.63 - Math.sin((i / 21) * Math.PI) * 0.45, -3.4, g);
-    p.rotation.x = Math.PI;
+  for (const z of [-6.4, 5.4]) { const cross = box(7, 0.16, 0.16, trussCol, 0.02, false); cross.position.set(0, 6.6, z); g.add(cross); }
+  const coneMat = new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.03, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+  const lensMat = glow(0xfff6dc);
+  const spots = [];
+  for (const sx of [-1, 1]) for (const z of [-4.6, -1.6, 1.4, 4.2]) {
+    const can = new THREE.Group(); can.position.set(sx * 3.4, 6.35, z);
+    const body = cyl(0.17, 0.2, 0.36, 0x1c2036, 0.02, false); can.add(body);
+    const lens = M(new THREE.CircleGeometry(0.16, 20), lensMat, 0, -0.185, 0, can); lens.rotation.x = Math.PI / 2;
+    const tgt = new THREE.Vector3(sx * 0.6, 0, z * 0.55);
+    can.lookAt(tgt); can.rotateX(Math.PI / 2);
+    g.add(can);
+    // cono de luz (aditivo, muy suave) desde el foco hasta la pista
+    const from = can.position.clone(), len = from.distanceTo(tgt);
+    const cone = M(new THREE.ConeGeometry(1.15, len, 24, 1, true), coneMat, 0, 0, 0, g);
+    cone.position.copy(from).lerp(tgt, 0.5); cone.lookAt(tgt); cone.rotateX(-Math.PI / 2);
+    spots.push(cone);
   }
+
+  // ---- marcador electrónico en directo (esquina del fondo) ----
+  const sbCanvas = document.createElement('canvas'); sbCanvas.width = 640; sbCanvas.height = 384;
+  const sbTex = new THREE.CanvasTexture(sbCanvas); sbTex.colorSpace = THREE.SRGBColorSpace;
+  const nm = (id, def) => { const el = typeof document !== 'undefined' && document.getElementById(id); return ((el && el.textContent) || def).split('·')[0].trim().toUpperCase().slice(0, 14); };
+  function drawBoard(s0, s1, g0, g1, gameNo) {
+    const c = sbCanvas.getContext('2d'), w = 640, h = 384;
+    c.fillStyle = '#c8232b'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#05060a'; c.fillRect(22, 22, w - 44, h - 70);
+    c.font = HALL_JOST.replace('{s}', 40); c.textBaseline = 'middle';
+    c.fillStyle = '#ffb21e'; c.textAlign = 'left'; c.fillText(nm('name0', 'TÚ'), 44, 70);
+    c.textAlign = 'right'; c.fillText(nm('name1', 'RIVAL'), w - 44, 70);
+    c.fillStyle = '#e8301f'; c.fillRect(44, 104, 40, 40); c.fillRect(w - 84, 104, 40, 40);
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = HALL_JOST.replace('{s}', 32); c.fillText(g0, 64, 125); c.fillText(g1, w - 64, 125);
+    c.fillStyle = '#ffc629'; c.font = `400 150px ${HALL_FONT}`; c.fillText(`${s0}-${s1}`, w / 2, 220);
+    c.strokeStyle = '#ffb21e'; c.lineWidth = 4; c.strokeRect(140, 150, w - 280, 140);
+    c.fillStyle = '#ff4a3a'; c.font = HALL_JOST.replace('{s}', 30); c.fillText(`JUEGO ${gameNo}`, w / 2, 318);
+    c.fillStyle = '#ffffff'; c.font = HALL_JOST.replace('{s}', 26); c.fillText('PONGLÍMPICOS 2026', w / 2, h - 24);
+    sbTex.needsUpdate = true;
+  }
+  drawBoard(0, 0, 0, 0, 1);
+  const board = new THREE.Group(); board.position.set(-2.35, 0, -4.45); board.rotation.y = 0.45; g.add(board);
+  const frame = box(1.7, 1.05, 0.12, 0xc8232b, 0.02); frame.position.y = 1.0; board.add(frame);
+  M(new THREE.PlaneGeometry(1.62, 0.97), new THREE.MeshBasicMaterial({ map: sbTex }), 0, 1.0, 0.062, board);
+  for (const x of [-0.6, 0.6]) { const leg = box(0.08, 0.5, 0.08, 0x1c2036, 0.01); leg.position.set(x, 0.25, 0); board.add(leg); }
+
+  // ---- tanteador de tarjetas abatibles sobre pedestal rojo ----
+  const flipCanvas = document.createElement('canvas'); flipCanvas.width = 512; flipCanvas.height = 160;
+  const flipTex = new THREE.CanvasTexture(flipCanvas); flipTex.colorSpace = THREE.SRGBColorSpace;
+  function drawFlip(vals) {
+    const c = flipCanvas.getContext('2d');
+    c.fillStyle = '#c8232b'; c.fillRect(0, 0, 512, 160);
+    vals.forEach((v, i) => {
+      const x = 14 + i * 124, big = i === 1 || i === 2;
+      c.fillStyle = '#ffffff'; c.fillRect(x, big ? 10 : 34, 110, big ? 140 : 92);
+      c.fillStyle = '#111111'; c.font = `400 ${big ? 110 : 64}px ${HALL_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(v), x + 55, big ? 84 : 84);
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x, big ? 79 : 79, 110, 3);
+    });
+    flipTex.needsUpdate = true;
+  }
+  drawFlip([0, 0, 0, 0]);
+  const ped = new THREE.Group(); ped.position.set(-2.62, 0, 0.75); ped.rotation.y = 0.9; g.add(ped);
+  const base = cyl(0.32, 0.36, 0.78, 0xc8232b, 0.02); base.position.y = 0.39; ped.add(base);
+  const band = cyl(0.365, 0.365, 0.06, 0xffffff, 0); band.position.y = 0.66; ped.add(band);
+  const holder = box(0.78, 0.3, 0.12, 0xc8232b, 0.015); holder.position.set(0, 0.95, 0); holder.rotation.x = -0.25; ped.add(holder);
+  const flipFace = M(new THREE.PlaneGeometry(0.74, 0.24), new THREE.MeshBasicMaterial({ map: flipTex }), 0, 0.95, 0.065, ped); flipFace.rotation.x = -0.25;
+
+  // ---- fotógrafos con teleobjetivo tras el cartel del fondo ----
+  const riser = box(6.6, 0.8, 1.0, 0x1a1f36, 0.02); riser.position.set(0, 0.4, -6.25); g.add(riser);
+  const cams = [];
+  for (let i = 0; i < 9; i++) {
+    const x = -3 + i * 0.75 + rnd(-0.08, 0.08);
+    const ph = miniBean(pick([0x8a8f98, 0x3b4a6b, 0x6b4a2b, 0xd8dde6, 0x2f6b4a]), rnd(0.95, 1.08)); ph.position.set(x, 0.8, -6.25); ph.lookAt(x * 0.3, 0.8, 0); g.add(ph);
+    const cam = new THREE.Group(); cam.position.set(0, 0.5, 0.24); ph.add(cam);
+    const camBody = box(0.17, 0.12, 0.1, 0x16161c, 0.01); cam.add(camBody);
+    const lensC = cyl(0.045, 0.05, 0.2 + Math.random() * 0.12, 0xe9e6dc, 0.008); lensC.rotation.x = Math.PI / 2; lensC.position.set(0.02, -0.005, 0.14); cam.add(lensC);
+    const hood = cyl(0.055, 0.05, 0.04, 0x16161c, 0); hood.rotation.x = Math.PI / 2; hood.position.set(0.02, -0.005, 0.27); cam.add(hood);
+    cams.push(ph);
+  }
+  // flashes: destellos aditivos que saltan a ratos y en ráfaga con los puntos fuertes
+  const flashTex = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(230,240,255,.8)'); gr.addColorStop(1, 'rgba(200,220,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+  const flashes = cams.map(ph => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.scale.setScalar(0.9); ph.add(sp); sp.position.set(0.02, 0.62, 0.45); return { sp, t: 0 }; });
+  let burst = 0;
+  ctx.hype = s => { burst += Math.ceil(4 + s * 8); };
+
+  // ---- papeleras para las toallas (blancas con franja azul) ----
+  for (const [x, z] of [[2.7, -4.3], [-2.7, 4.3]]) {
+    const bin = cyl(0.2, 0.17, 0.62, 0xf2f4f8, 0.015); bin.position.set(x, 0.31, z); g.add(bin);
+    const stripe = cyl(0.205, 0.2, 0.08, 0x2f6bd0, 0); stripe.position.set(x, 0.42, z); g.add(stripe);
+    const towel = box(0.3, 0.06, 0.2, 0xffffff, 0.006); towel.position.set(x, 0.64, z); towel.rotation.y = 0.4; g.add(towel);
+  }
+  // ---- vinilo bajo la mesa: emblema en el suelo de la pista ----
+  const floorTex = canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); hallEmblem(c, 128, 128, 110, '#5ec6ea'); });
+  const floorDecal = M(new THREE.CircleGeometry(0.95, 40), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.32, depthWrite: false }), -2.0, 0.012, 3.4, g);
+  floorDecal.rotation.x = -Math.PI / 2;
+
+  // ---- animación: marcador en directo, flashes y respiración de los focos ----
+  let last = '', check = 0;
   return (t, dt) => {
-    for (const c of clouds) { c.a += c.speed * dt * 0.02; c.cl.position.x = Math.sin(c.a) * 30; c.cl.position.z = Math.cos(c.a) * 30; }
+    if ((check -= dt) <= 0) {
+      check = 0.2;
+      const key = [G.score[0], G.score[1], G.games[0], G.games[1], G.gameNo, nm('name0', ''), nm('name1', '')].join('|');
+      if (key !== last) { last = key; drawBoard(G.score[0], G.score[1], G.games[0], G.games[1], G.gameNo); drawFlip([G.games[0], G.score[0], G.score[1], G.games[1]]); }
+    }
+    if (Math.random() < dt * 0.7) burst++;
+    while (burst > 0) { burst--; const f = flashes[Math.floor(Math.random() * flashes.length)]; f.t = 0.12 + Math.random() * 0.05; }
+    for (const f of flashes) { f.t -= dt; f.sp.material.opacity = Math.max(0, f.t / 0.15); }
+    for (let i = 0; i < spots.length; i++) spots[i].material.opacity = 0.028 + Math.sin(t * 0.6 + i) * 0.006;
   };
 }
 
@@ -1068,9 +1187,9 @@ function ring2(a) { return new THREE.Vector3(Math.sin(a) * 12.2, 0, Math.cos(a) 
 //  sun [color, int.] · ground (null = sin suelo) · court [borde, pista] · tiers (gradas)
 // =============================================================
 export const STAGES = [
-  { id: 'park', name: 'Parque', desc: 'El torneo de barrio de siempre', table: [0x2f7df6, 0x1d5bc4], banner: ['TORNEO DEL PARQUE', '#ff5a6e', '#ffffff'],
-    sky: ['#6cc4ff', '#b9e6ff', '#fff1dc'], fog: [0xd7efff, 24, 60], hemi: [0xffffff, 0xb9a8ff, 1.5], sun: [0xffffff, 2.0],
-    ground: 0x9be3c3, court: [0xffffff, 0xffd6a5], tiers: [0xffffff, 0xf1ecff, 0xe4dcff, 0xd6cbff], build: buildPark },
+  { id: 'hall', name: 'Pabellón Ponglímpico', short: 'Pabellón', desc: 'Tenis de mesa olímpico: focos, flashes y silencio antes de cada saque', table: [0x2b5fb3, 0x1c3f80], banner: ['PONGLÍMPICOS 2026', '#c8232b', '#ffffff'],
+    sky: ['#04050b', '#0a0e20', '#141a34'], fog: [0x0b0f20, 20, 52], hemi: [0xe4ecff, 0x1a2140, 1.15], sun: [0xffffff, 2.5],
+    ground: 0x1a2040, court: [0x2f6bd0, 0x5ec6ea], tiers: [0x232a48, 0x1f2540, 0x1b2038, 0x171c30], build: buildHall },
   { id: 'favela', name: 'Favela', desc: 'Partido en el morro, con cometas al atardecer', table: [0xffc629, 0xd99a00], banner: ['COPA DO MORRO', '#06d6a0', '#ffffff'],
     sky: ['#4f86e8', '#ffb38a', '#ffe0b0'], fog: [0xffd2a8, 30, 80], hemi: [0xfff0e0, 0xc08a6a, 1.4], sun: [0xffe0b8, 2.1],
     ground: 0xc9b39a, court: [0xffd166, 0x2bb673], tiers: [0xf4f1de, 0xffd166, 0x8ecae6, 0xff9f1c], build: buildFavela },

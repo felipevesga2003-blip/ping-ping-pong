@@ -82,7 +82,7 @@ const ballPos = new THREE.Vector3();
 const tmpV = new THREE.Vector3();
 
 // ---------- Ajustes ----------
-const settings = { diff: 1, target: 11, assist: 1, mode: '1v1', bestOf: 1, visibility: 'private', stage: 'park', control: 'classic', realism: 'arcade', zoom: 0.55, music: 0.3, sfx: 0.8, quality: 'high', aids: 1, showControls: 1, fov: 66, dynFov: 1 };
+const settings = { diff: 1, target: 11, assist: 1, mode: '1v1', bestOf: 1, visibility: 'private', stage: 'hall', control: 'classic', realism: 'arcade', zoom: 0.55, music: 0.3, sfx: 0.8, quality: 'high', aids: 1, showControls: 1, fov: 66, dynFov: 1 };
 // El modo realista obliga a jugar con mano libre (sin tocar la preferencia guardada del jugador)
 let matchReal = false;
 // Ayudas visuales: en Realista empiezan apagadas en cada partido (más inmersivo) y la V las enciende/apaga
@@ -91,8 +91,8 @@ const aidsOn = () => (matchReal ? realAids : !!+settings.aids);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('ppp-settings') || '{}')); } catch (e) { /* sin storage */ }
 if (!CONTROLS[settings.control]) settings.control = 'classic';
 settings.look = { ...DEFAULT_LOOK, ...(settings.look || {}) };
-if (settings.stage !== 'random' && !STAGES.some(s => s.id === settings.stage)) settings.stage = 'park';
-arena.setStage(settings.stage === 'random' ? 'park' : settings.stage);
+if (settings.stage !== 'random' && !STAGES.some(s => s.id === settings.stage)) settings.stage = 'hall';   // el Parque ya no existe
+arena.setStage(settings.stage === 'random' ? 'hall' : settings.stage);
 // la pala activa del Taller manda sobre el aspecto de la raqueta
 function syncPaddleLook() {
   const p = PR.paddles[PR.active];

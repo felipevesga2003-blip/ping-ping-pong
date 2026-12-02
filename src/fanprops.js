@@ -202,7 +202,7 @@ const DEFS = {
 
 // qué lleva el público en cada escenario: [objeto, probabilidad] (cada objeto se sortea por su cuenta)
 export const STAGE_FANS = {
-  park: [['cap', 0.35], ['foamhand', 0.25], ['balloon', 0.2]],
+  hall: [['cap', 0.3], ['foamhand', 0.3], ['bigflag', 0.2]],
   favela: [['partyglasses', 0.45], ['bigflag', 0.45]],
   beach: [['strawhat', 0.5], ['sunglasses', 0.5]],
   olympic: [['laurel', 0.3], ['torch', 0.2], ['medal', 0.3]],

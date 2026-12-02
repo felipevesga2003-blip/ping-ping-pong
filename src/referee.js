@@ -32,6 +32,8 @@ export function createReferee(scene, { onBubble, onSound }) {
   const BASE = { height: 0.95, width: 1.12, number: 0, ears: 'none', glasses: 'none', face: 'none', neck: 'none', back: 'none', gloves: null, hat: 'none' };
   const LOOKS = {
     base: { ...BASE, name: 'Juez', skin: '#f4c6a5', eyes: 'normal', shirt: 'stripes', shirtColor: '#1c1c24', pants: 'long', pantsColor: '#1c1c24', hat: 'cap', hatColor: '#1c1c24', face: 'mustache', hairColor: '#7a7a7a', glasses: 'round' },
+    // Pabellón: árbitro internacional — americana azul marino, corbata, gafas y acreditación
+    umpire: { ...BASE, name: 'Árbitro', skin: '#f4c6a5', eyes: 'normal', shirt: 'suit', shirtColor: '#1b2a6b', accent: '#ffffff', pants: 'long', pantsColor: '#2b2b33', neck: 'tie', glasses: 'round', face: 'mustache', hat: 'slick', hairColor: '#5a5a5a', shoes: '#1c1c24' },
     caesar: { ...BASE, name: 'César', skin: '#f4c6a5', eyes: 'sleepy', shirt: 'toga', shirtColor: '#f4efe3', accent: '#6b2a8c', pants: 'hakama', pantsColor: '#f4efe3', hat: 'laurel', back: 'cape', shoes: '#8a5a2b', hairColor: '#3a2a22' },
     // Infierno: el Diablo — piel roja, cuernos, perilla, capa negra forrada de rojo, tridente y cola con punta de flecha
     devil: { ...BASE, name: 'El Diablo', skin: '#e0301f', width: 1.18, eyes: 'angry', shirt: 'suit', shirtColor: '#5a0f16', accent: '#ffb020', pants: 'long', pantsColor: '#3a0a10', face: 'goatee', hairColor: '#160808', back: 'cape', shoes: '#1c1014' },
@@ -52,9 +54,10 @@ export function createReferee(scene, { onBubble, onSound }) {
     // Discoteca: el DJ — cascos, gafas, chaqueta de cuero, cadena y barras de luz
     dj: { ...BASE, name: 'DJ Pong', skin: '#b39cff', eyes: 'normal', shirt: 'leather', shirtColor: '#1c1c24', accent: '#ff5fb2', pants: 'jeans', pantsColor: '#2d2366', hat: 'headphones', hatColor: '#ff5fb2', glasses: 'sun', neck: 'chain', shoes: '#3ee0b0' },
   };
-  const BY_STAGE = { colosseum: 'caesar', hell: 'devil', sea: 'poseidon', olympic: 'zeus', favela: 'samba', beach: 'lifeguard', rooftop: 'hero', moon: 'alien', polar: 'santa', neon: 'dj' };
+  const BY_STAGE = { hall: 'umpire', colosseum: 'caesar', hell: 'devil', sea: 'poseidon', olympic: 'zeus', favela: 'samba', beach: 'lifeguard', rooftop: 'hero', moon: 'alien', polar: 'santa', neon: 'dj' };
   const CHAIR = {
     base: { leg: NAVY, wood: WOOD, back: NAVY, sign: 0xffc93c, roof: 0xff5a6e },
+    umpire: { leg: 0x1c2036, wood: 0xc8232b, back: 0x1c2036, sign: 0xffffff, roof: 0x1c2036 },
     caesar: { leg: 0xd9a92e, wood: 0x6b2a8c, back: 0x6b2a8c, sign: 0xd9a92e, roof: 0x6b2a8c },     // trono dorado con dosel púrpura
     devil: { leg: 0x1c1014, wood: 0x8a1c14, back: 0x1c1014, sign: 0xff6a1f, roof: 0x1c1014 },     // trono negro con brasas
     poseidon: { leg: 0xf2b632, wood: 0x1f9e8a, back: 0xf2b632, sign: 0xf6e7c8, roof: 0x16796a },   // coral dorado y verde mar
@@ -67,6 +70,7 @@ export function createReferee(scene, { onBubble, onSound }) {
     dj: { leg: 0x1c1c24, wood: 0xff5fb2, back: 0x1c1c24, sign: 0x3ee0b0, roof: 0x8b6cff },
   };
   const LINES = {
+    umpire: ['LET', 'TIEMPO', '¡SILENCIO, POR FAVOR!'],
     caesar: ['¡AVE!', 'VENI, VIDI, VICI', '¡ALEA IACTA EST!', '¡PAN Y CIRCO!'],
     devil: ['¡MUAJAJA!', '¡AL INFIERNO!', '¡QUÉ CALOR DE PUNTO!', 'TU ALMA ES MÍA'],
     poseidon: ['¡POR LOS SIETE MARES!', '¡QUE SE HUNDA!', '¡MAREJADA!', '¡A LAS PROFUNDIDADES!'],
@@ -239,6 +243,13 @@ export function createReferee(scene, { onBubble, onSound }) {
       const r1 = box(0.145, 0.125, 0.03, 0xd62828, 0); gift.add(r1); const r2 = box(0.03, 0.125, 0.145, 0xd62828, 0); gift.add(r2);
       for (const sx of [-1, 1]) { const bow = sphere(0.03, 0xd62828, 0.006); bow.scale.set(1.3, 0.8, 0.6); bow.position.set(sx * 0.03, 0.08, 0); gift.add(bow); }
       gift.position.set(0.02, 0.04, 0.06); add(offHand, gift);
+    } else if (kind === 'umpire') {
+      // acreditación colgada del cuello y portapapeles
+      const lan = new THREE.Mesh(new THREE.TorusGeometry(surf(0.5) + 0.012, 0.006, 6, 40, Math.PI), toon(0xc8232b)); lan.rotation.set(Math.PI / 2, 0, Math.PI); lan.position.y = H * 0.52; add(torso, lan);
+      const badge = box(0.08, 0.11, 0.01, 0xffffff, 0.006); badge.position.set(0, H * 0.4, zAt(0.4, 0) + 0.02); add(torso, badge);
+      const strip = box(0.08, 0.025, 0.012, 0xc8232b, 0); strip.position.set(0, H * 0.43, zAt(0.43, 0) + 0.022); add(torso, strip);
+      const clip = new THREE.Group(); const brd = box(0.16, 0.22, 0.015, 0x8a5a2b, 0.008); clip.add(brd); const pap = box(0.13, 0.17, 0.004, 0xffffff, 0); pap.position.z = 0.01; clip.add(pap);
+      clip.position.set(0.03, 0.06, 0.06); clip.rotation.x = -0.4; add(offHand, clip);
     } else if (kind === 'dj') {
       const mk = (col, parent) => { const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.2, 6, 10), basic(col)); st.position.set(0, 0.1, 0.02); parent.add(st); parts.push(st); return st; };
       const s1 = mk(0xff5fb2, offHand), s2 = mk(0x3ee0b0, hand);
