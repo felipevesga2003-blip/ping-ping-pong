@@ -1186,6 +1186,161 @@ function ring2(a) { return new THREE.Vector3(Math.sin(a) * 12.2, 0, Math.cos(a) 
 //  sky [arriba, medio, horizonte] · fog [color, cerca, lejos] · hemi [cielo, suelo, int.]
 //  sun [color, int.] · ground (null = sin suelo) · court [borde, pista] · tiers (gradas)
 // =============================================================
+// ---------- PARQUE DEL BARRIO (historia, cap. I): sin gradas, sin juez ----------
+// mesa de hormigón sobre una losa, árboles, bancos, farola, valla y bloques de pisos al fondo
+function buildPark(g) {
+  // losa de cemento bajo la mesa
+  const slab = box(4.4, 0.06, 7.2, 0xb9b2a3, 0.012, false); slab.position.set(0, 0.03, 0); g.add(slab);
+  for (let i = 0; i < 9; i++) { const crack = box(rnd(0.3, 0.9), 0.005, 0.02, 0x8f887a, 0, false); crack.position.set(rnd(-1.9, 1.9), 0.064, rnd(-3.3, 3.3)); crack.rotation.y = rnd(0, TAU); g.add(crack); }
+  // árboles redondos alrededor
+  const trunks = [], crowns = [];
+  const spots = [[-4.6, -3.5], [-5.4, 1.2], [-4.2, 5.2], [4.8, -4.4], [5.6, 0.6], [4.4, 4.8], [-7.5, -7], [7.8, -7.5], [-2.2, -8.6], [2.8, -9.2], [-8.6, 3.5], [8.8, 3.2]];
+  for (const [x, z] of spots) {
+    const h = rnd(1.6, 2.4), s = rnd(1.1, 1.6);
+    trunks.push({ x, y: h / 2, z, sx: 0.22, sy: h, sz: 0.22, c: 0x7a5232 });
+    crowns.push({ x, y: h + s * 0.55, z, s, c: pick([0x4f9a3a, 0x5fae45, 0x478a34, 0x6cbc4f]) });
+    crowns.push({ x: x + rnd(-0.5, 0.5), y: h + s * 0.95, z: z + rnd(-0.4, 0.4), s: s * 0.7, c: pick([0x5fae45, 0x74c455]) });
+  }
+  inst(new THREE.CylinderGeometry(0.5, 0.6, 1, 8), ownToon(0xffffff), trunks, g, { outline: 0.06 });
+  inst(new THREE.IcosahedronGeometry(0.9, 1), ownToon(0xffffff), crowns, g, { outline: 0.03, shadow: true });
+  // arbustos bajos
+  const bushes = [];
+  for (let i = 0; i < 16; i++) { const a = rnd(0, TAU), d = rnd(6.5, 9); bushes.push({ x: Math.sin(a) * d * 0.8, y: 0.25, z: Math.cos(a) * d, s: rnd(0.4, 0.7), c: pick([0x3f8a32, 0x4f9a3a]) }); }
+  inst(new THREE.IcosahedronGeometry(0.8, 1), ownToon(0xffffff), bushes, g, { outline: 0.04 });
+  // bancos de madera
+  for (const [x, z, ry] of [[-3.2, -1.4, Math.PI / 2], [3.3, 1.8, -Math.PI / 2]]) {
+    const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry;
+    for (const k of [0, 1, 2]) { const sl = box(1.6, 0.05, 0.12, 0xb0703a, 0.01); sl.position.set(0, 0.45, -0.14 + k * 0.14); b.add(sl); }
+    const back = box(1.6, 0.3, 0.05, 0xb0703a, 0.01); back.position.set(0, 0.7, -0.24); back.rotation.x = -0.15; b.add(back);
+    for (const sx of [-0.65, 0.65]) { const leg = box(0.06, 0.45, 0.4, 0x2b2b33, 0.01); leg.position.set(sx, 0.22, -0.05); b.add(leg); }
+    g.add(b);
+  }
+  // farola
+  const lamp = new THREE.Group(); lamp.position.set(-2.6, 0, 4.4);
+  const post = cyl(0.05, 0.07, 3.4, 0x2b2b33, 0.012); post.position.y = 1.7; lamp.add(post);
+  const arm = box(0.5, 0.05, 0.05, 0x2b2b33, 0.01); arm.position.set(0.22, 3.35, 0); lamp.add(arm);
+  const head = cyl(0.16, 0.08, 0.16, 0x2b2b33, 0.01); head.position.set(0.45, 3.28, 0); lamp.add(head);
+  M(new THREE.SphereGeometry(0.07, 10, 8), glow(0xfff1c2), 0.45, 3.18, 0, lamp);
+  g.add(lamp);
+  // papelera y una pelota perdida
+  const bin = cyl(0.2, 0.17, 0.55, 0x2f8f5b, 0.012); bin.position.set(2.5, 0.28, -3.6); g.add(bin);
+  const ball = sphere(0.11, 0xe0352b, 0.01); ball.position.set(-1.9, 0.11, -4.4); g.add(ball);
+  // valla metálica al fondo (textura de rombos con transparencia)
+  const fenceTex = canvasTex(256, 128, (c, w, h) => {
+    c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(70,74,84,.9)'; c.lineWidth = 2;
+    for (let x = -h; x < w + h; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + h, h); c.stroke(); c.beginPath(); c.moveTo(x + h, 0); c.lineTo(x, h); c.stroke(); }
+  });
+  fenceTex.wrapS = THREE.RepeatWrapping; fenceTex.repeat.x = 8;
+  const fence = M(new THREE.PlaneGeometry(18, 1.8), new THREE.MeshBasicMaterial({ map: fenceTex, transparent: true, side: THREE.DoubleSide, fog: true }), 0, 0.9, -7.2, g);
+  for (let x = -9; x <= 9; x += 3) { const p = cyl(0.04, 0.04, 1.9, 0x464a54, 0.01); p.position.set(x, 0.95, -7.2); g.add(p); }
+  // bloques de pisos al fondo con ventanas
+  const winTex = canvasTex(128, 256, (c, w, h) => {
+    c.fillStyle = '#e8d7bd'; c.fillRect(0, 0, w, h);
+    for (let y = 12; y < h - 10; y += 26) for (let x = 10; x < w - 10; x += 28) { c.fillStyle = Math.random() < 0.25 ? '#ffe7a8' : '#7d93ad'; c.fillRect(x, y, 16, 15); }
+  });
+  for (let i = 0; i < 7; i++) {
+    const w = rnd(3, 5), h = rnd(5, 11), x = -15 + i * 5 + rnd(-0.6, 0.6);
+    const mat = ownToon(pick([0xe8d7bd, 0xf0c9a8, 0xd9cbb8, 0xf2dfc4]), { map: winTex });
+    const b = M(new THREE.BoxGeometry(w, h, 2.5), mat, x, h / 2, -18 - rnd(0, 3), g);
+  }
+  for (let i = 0; i < 4; i++) cloud(g, rnd(-20, 20), rnd(11, 15), rnd(-30, -22), rnd(1.2, 2));
+  // palomas que picotean y se espantan
+  const birds = [];
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Group(); b.position.set(rnd(-2.6, 2.6), 0, rnd(5.4, 6.6));
+    const body = sphere(0.09, 0x9aa0ad, 0.008); body.scale.set(1, 0.85, 1.3); body.position.y = 0.09; b.add(body);
+    const hd = sphere(0.05, 0x7d8494, 0.006); hd.position.set(0, 0.17, 0.09); b.add(hd);
+    g.add(b); birds.push({ b, hd, ph: rnd(0, TAU), fly: 0 });
+  }
+  return (t, dt) => {
+    for (const p of birds) {
+      p.hd.position.y = 0.17 - Math.max(0, Math.sin(t * 5 + p.ph)) * 0.07;
+      if (p.fly > 0) { p.fly -= dt; p.b.position.y += dt * 2.2; p.b.position.x += dt * 1.5; if (p.fly <= 0) { p.b.position.set(rnd(-2.6, 2.6), 0, rnd(5.4, 6.6)); } }
+      else if (Math.random() < dt * 0.02) p.fly = 3;
+    }
+  };
+}
+
+// ---------- BODEGA ABANDONADA (historia, cap. I): sin gradas, sin juez ----------
+// ladrillo, grafitis, cajas y palés, tragaluz roto con haces de luz y una bombilla que se mece
+function buildWarehouse(g) {
+  const brick = canvasTex(512, 256, (c, w, h) => {
+    c.fillStyle = '#3a2a24'; c.fillRect(0, 0, w, h);
+    for (let y = 0, r = 0; y < h; y += 16, r++) for (let x = (r % 2) * -16; x < w; x += 32) {
+      c.fillStyle = pick(['#7a3d2c', '#6e3628', '#84452f', '#5f3024', '#8a4a34']); c.fillRect(x + 1, y + 1, 30, 14);
+    }
+    for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(0,0,0,${rnd(0.05, 0.25)})`; c.beginPath(); c.arc(rnd(0, w), rnd(0, h), rnd(10, 50), 0, TAU); c.fill(); }
+  });
+  brick.wrapS = brick.wrapT = THREE.RepeatWrapping;
+  const wallMat = r => { const t = brick.clone(); t.needsUpdate = true; t.repeat.set(r, 3); return ownToon(0xffffff, { map: t }); };
+  M(new THREE.BoxGeometry(18, 7, 0.4), wallMat(6), 0, 3.5, -9.2, g);
+  for (const sx of [-1, 1]) M(new THREE.BoxGeometry(0.4, 7, 20), wallMat(7), sx * 8.6, 3.5, 0, g);
+  M(new THREE.BoxGeometry(18, 7, 0.4), wallMat(6), 0, 3.5, 10, g);
+  // grafiti en la pared del fondo
+  const graf = canvasTex(1024, 384, (c, w, h) => {
+    c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.font = `400 170px "Dela Gothic One", "Arial Black", sans-serif`;
+    c.save(); c.translate(w * 0.5, h * 0.52); c.rotate(-0.08);
+    c.lineWidth = 26; c.strokeStyle = '#111'; c.strokeText('PONG', 0, 0);
+    c.fillStyle = '#ffc629'; c.fillText('PONG', 0, 0);
+    c.lineWidth = 6; c.strokeStyle = '#E8301F'; c.strokeText('PONG', 0, 0); c.restore();
+    c.font = `400 44px "Dela Gothic One", sans-serif`; c.fillStyle = '#5ec6ea'; c.save(); c.translate(w * 0.82, h * 0.18); c.rotate(0.12); c.fillText('LA BODEGA', 0, 0); c.restore();
+    c.strokeStyle = '#ff5fb2'; c.lineWidth = 9; c.beginPath(); c.arc(w * 0.13, h * 0.6, 60, 0, TAU); c.stroke();
+    c.fillStyle = '#E8301F'; c.beginPath(); c.arc(w * 0.13, h * 0.6, 34, 0, TAU); c.fill();
+  });
+  M(new THREE.PlaneGeometry(9, 3.4), new THREE.MeshBasicMaterial({ map: graf, transparent: true, fog: true }), 0, 3.1, -8.98, g);
+  // techo con cerchas y un tragaluz roto
+  for (let z = -8; z <= 8; z += 4) { const tr = box(17, 0.22, 0.22, 0x2a2622, 0.015, false); tr.position.set(0, 6.6, z); g.add(tr); }
+  const roofL = box(18, 0.2, 7.5, 0x1d1a17, 0, false); roofL.position.set(0, 7.05, -6.3); g.add(roofL);
+  const roofR = box(18, 0.2, 9, 0x1d1a17, 0, false); roofR.position.set(0, 7.05, 5.6); g.add(roofR);
+  const roofS = box(6, 0.2, 2.6, 0x1d1a17, 0, false); roofS.position.set(-6, 7.05, -1.2); g.add(roofS);
+  const roofS2 = box(6, 0.2, 2.6, 0x1d1a17, 0, false); roofS2.position.set(6, 7.05, -1.2); g.add(roofS2);
+  // haces de luz que entran por el hueco
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff0cc, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+  const beams = [];
+  for (let i = 0; i < 3; i++) {
+    const b = M(new THREE.CylinderGeometry(0.9 + i * 0.3, 1.6 + i * 0.4, 7.2, 20, 1, true), beamMat, -0.8 + i * 1.2, 3.5, -1.4 + i * 0.15, g);
+    b.rotation.z = 0.22 + i * 0.03; beams.push(b);
+  }
+  // cajas, palés, bidones, neumáticos y un sofá viejo
+  const crates = [];
+  for (const [x, z, n] of [[-6.4, -7.4, 3], [-4.8, -7.8, 2], [6.6, -6.8, 2], [6.8, 5.6, 3], [-6.6, 6.4, 1], [5.2, -7.9, 1]]) {
+    for (let k = 0; k < n; k++) crates.push({ x: x + rnd(-0.1, 0.1), y: 0.5 + k * 1.0, z: z + rnd(-0.1, 0.1), ry: rnd(-0.2, 0.2), s: 0.98, c: pick([0xa77a45, 0x9a6d3c, 0xb88a52]) });
+  }
+  inst(UNIT_BOX(), ownToon(0xffffff), crates, g, { outline: 0.02, shadow: true });
+  const pallets = [];
+  for (const [x, z] of [[-3.8, -8.2], [4.2, 7.8], [-7.3, 1.5]]) for (let k = 0; k < 4; k++) pallets.push({ x, y: 0.07 + k * 0.15, z, sx: 1.2, sy: 0.13, sz: 1.0, ry: rnd(-0.1, 0.1), c: 0xc79a5e });
+  inst(UNIT_BOX(), ownToon(0xffffff), pallets, g, { outline: 0.01 });
+  for (const [x, z, c] of [[7.2, -2.4, 0x2f6bd0], [7.5, -1.4, 0xE8301F], [-7.4, -3.6, 0x3e7b3a], [7.3, 2.6, 0x2f6bd0]]) {
+    const d = cyl(0.32, 0.32, 0.95, c, 0.015); d.position.set(x, 0.48, z); g.add(d);
+    const r1 = cyl(0.33, 0.33, 0.05, 0x222222, 0, false); r1.position.set(x, 0.3, z); g.add(r1);
+  }
+  for (const [x, z, y] of [[-5.6, 3.2, 0.1], [-5.5, 3.3, 0.3]]) { const tire = M(new THREE.TorusGeometry(0.34, 0.13, 8, 18), ownToon(0x1c1c1c), x, y, z, g); tire.rotation.x = Math.PI / 2; }
+  const sofa = new THREE.Group(); sofa.position.set(5.6, 0, 1.6); sofa.rotation.y = -Math.PI / 2;
+  const seat = box(2, 0.45, 0.9, 0x6b3a5a, 0.015); seat.position.y = 0.28; sofa.add(seat);
+  const sback = box(2, 0.7, 0.25, 0x6b3a5a, 0.015); sback.position.set(0, 0.7, -0.35); sofa.add(sback);
+  for (const sx of [-1, 1]) { const a = box(0.25, 0.6, 0.9, 0x5a2f4b, 0.012); a.position.set(sx * 0.95, 0.45, 0); sofa.add(a); }
+  g.add(sofa);
+  // bombilla colgante sobre la mesa (se mece)
+  const swing = new THREE.Group(); swing.position.set(0, 6.6, 0); g.add(swing);
+  M(new THREE.CylinderGeometry(0.008, 0.008, 3.4, 4), ownToon(0x111111), 0, -1.7, 0, swing);
+  const shade = cyl(0.08, 0.36, 0.26, 0x3c4a3c, 0.012); shade.position.y = -3.45; swing.add(shade);
+  M(new THREE.SphereGeometry(0.09, 12, 10), glow(0xfff1c2), 0, -3.6, 0, swing);
+  const bulb = new THREE.PointLight(0xffd89a, 6, 9, 1.6); bulb.position.y = -3.7; swing.add(bulb);
+  // polvo flotando en el aire
+  const dustGeo = new THREE.BufferGeometry(), N = 160, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-5, 5); pos[i * 3 + 1] = rnd(0.5, 6); pos[i * 3 + 2] = rnd(-6, 6); }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffe6b0, size: 0.04, transparent: true, opacity: 0.55, depthWrite: false }));
+  g.add(dust);
+  return (t, dt) => {
+    swing.rotation.z = Math.sin(t * 0.9) * 0.05; swing.rotation.x = Math.sin(t * 0.63) * 0.03;
+    bulb.intensity = 6 + (Math.random() < 0.01 ? -4 : 0);
+    beams.forEach((b, i) => { b.material.opacity = 0.05 + Math.sin(t * 0.4 + i) * 0.012; });
+    dust.rotation.y = t * 0.02; dust.position.y = Math.sin(t * 0.3) * 0.15;
+  };
+}
+
 export const STAGES = [
   { id: 'hall', name: 'Pabellón Ponglímpico', short: 'Pabellón', desc: 'Tenis de mesa olímpico: focos, flashes y silencio antes de cada saque', table: [0x2b5fb3, 0x1c3f80], banner: ['PONGLÍMPICOS 2026', '#c8232b', '#ffffff'],
     sky: ['#04050b', '#0a0e20', '#141a34'], fog: [0x0b0f20, 20, 52], hemi: [0xe4ecff, 0x1a2140, 1.15], sun: [0xffffff, 2.5],
@@ -1220,6 +1375,12 @@ export const STAGES = [
   { id: 'colosseum', name: 'Coliseo Romano', short: 'Coliseo', table: [0x5a2a7a, 0x3a1a52], desc: 'Juegos en la arena ante el César y cincuenta mil romanos', banner: ['LVDI PONGLIANI', '#7a1f16', '#f2b632'],
     sky: ['#4f8fdc', '#f3d39c', '#ffe7c0'], fog: [0xf2d8ac, 55, 150], hemi: [0xfff1dc, 0xb08a5a, 1.45], sun: [0xffe3b8, 2.2],
     ground: 0xe1c28a, court: [0xefe6d2, 0xc9a266], tiers: [0xe6d9bc, 0xd9cba9, 0xcdbd98, 0xc0b088], build: buildColosseum },
+  { id: 'park', name: 'Parque del barrio', short: 'Parque', bare: true, desc: 'Una mesa de cemento entre árboles: sin juez y sin público', table: [0x2f8f5b, 0x1f6b42], banner: ['PARQUE', '#2f8f5b', '#ffffff'],
+    sky: ['#4fa6f0', '#a9dcff', '#fff1d0'], fog: [0xd8ecff, 30, 90], hemi: [0xffffff, 0x7ab060, 1.5], sun: [0xfff2dc, 2.2],
+    ground: 0x7cc457, court: null, tiers: [0, 0, 0, 0], build: buildPark },
+  { id: 'warehouse', name: 'Bodega abandonada', short: 'Bodega', bare: true, desc: 'Ladrillo, grafitis y una bombilla que se mece: partidos clandestinos', table: [0x3c6b4a, 0x274a32], banner: ['BODEGA', '#3a2a24', '#ffc629'],
+    sky: ['#0b0a09', '#16120f', '#211a15'], fog: [0x1a1511, 12, 30], hemi: [0xffe2b8, 0x2a1e16, 0.75], sun: [0xfff0cc, 1.5],
+    ground: 0x55504a, court: null, tiers: [0, 0, 0, 0], build: buildWarehouse },
 ];
 export const stageById = id => STAGES.find(s => s.id === id) || STAGES[0];
 // 'random' → uno al azar (distinto del actual si se puede)

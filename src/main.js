@@ -19,7 +19,7 @@ import { createMenu, renderControls, CONTROLS, setPadHints, setThumbProvider, OU
 import { P as PR, sanitizeLook, boosts, padStats, matchReward, recordMatch, setNamed, isOwned, save as saveProgress, charLevel } from './progress.js';
 import { createWorkshop, coinHTML } from './workshop.js';
 import { createLobby } from './lobby.js';
-import { createStory, rivalLook, starsFor, recordStory, STORY, cleared as storyCleared, totalStars, nextStop as storyNext } from './story.js';
+import { createStory, playComic, castOf, protaLook, chapterOf, CHAPTERS, starsFor, recordStory, STORY, cleared as storyCleared, totalStars, nextStop as storyNext } from './story.js';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).get('debug');
@@ -133,7 +133,8 @@ function buildViews() {
   roster.forEach((p, i) => {
     const team = i % 2;
     let look;
-    if (i === 0) look = screen === 'menu' ? settings.look : playLook();
+    if (i === 0) look = screen === 'menu' ? settings.look : (p.storyLook || playLook());
+    else if (p.story) look = p.look;
     else if (p.ctrl === 'remote' || p.remoteLook) look = { ...DEFAULT_LOOK, ...p.look, shirtColor: teamShirts[team] };
     else if (p.cpu) look = fixCpuSkin(p.look, teamShirts[team], settings.look.shirtColor);
     else {
@@ -262,48 +263,76 @@ const prelobbyOpen = () => !$('prelobby').classList.contains('hidden');
 function prelobbyGo() { storyRun = null; show('prelobby', false); if (plFor === 'online') online.host(); else startGame(); }
 $('plGo').onclick = prelobbyGo;
 
-// ---------- Modo historia: La Gira Ponglímpica ----------
+// ---------- Modo historia: «Del parque al oro» ----------
 const story = createStory({
-  onPlay: i => startStory(i),
+  onPlay: i => storyGo(i, true),
   onClose: () => { SFX.blip(); refreshStoryPane(); },
   blip: () => { initAudio(); SFX.blip(); },
-  playerColor: () => settings.look.shirtColor || '#4da8ff',
+  playerColor: () => protaLook(settings.look, 0).shirtColor,
 });
+let comic = null;
+const comicOpen = () => !!(comic && comic.isOpen());
 function openStory(i) { initAudio(); SFX.select(); story.open(i); }
-function startStory(i) {
+const storyCast = i => castOf(STORY[i], playLook(), chapterOf(i));
+const storyKicker = i => { const ch = CHAPTERS[chapterOf(i)]; return `Capítulo ${ch.n} · ${ch.name} — Partido ${String(i + 1).padStart(2, '0')}`; };
+// con viñetas de presentación (desde el mapa o «Siguiente»); al reintentar, directo al partido
+function storyGo(i, intro) {
   const s = STORY[i];
+  if (!intro) return startStory(i);
+  initAudio(); arena.setStage(s.stage);
+  comic = playComic({ stage: s.stage, kicker: storyKicker(i), lines: s.intro, cast: storyCast(i),
+    left: s.doubles ? ['p', 'k'] : ['p'], right: s.doubles ? ['r', 'r2'] : ['r'], blip: () => SFX.blip(), onDone: () => startStory(i) });
+}
+// viñetas de después (Kai se hace tu amigo, el final) y luego lo que toque
+function storyOutro(then) {
+  if (!storyRun || !storyRun.outro) return then();
+  const i = storyRun.i, s = STORY[i]; storyRun.outro = false;
+  const oc = s.outroCast || { left: ['p'], right: ['k'] };
+  show('over', false);
+  comic = playComic({ stage: s.stage, kicker: storyKicker(i), lines: s.outro, cast: storyCast(i), left: oc.left, right: oc.right, blip: () => SFX.blip(), onDone: then });
+}
+function startStory(i) {
+  const s = STORY[i], cast = storyCast(i);
   storyRun = { i, pts: [0, 0] };
   matchReal = settings.realism === 'real';
   enterGame(); show('netTag', false);
-  roster = [{ look: settings.look, ctrl: 'human' }, { look: rivalLook(s), ctrl: 'ai', cpu: true }];
+  const me = { look: settings.look, ctrl: 'human', storyLook: cast.p }, foe = l => ({ look: l, ctrl: 'ai', story: true });
+  roster = s.doubles ? [me, foe(s.rival), foe(cast.k), foe(s.rival2)] : [me, foe(s.rival)];
   arena.setStage(s.stage); setAmbient(arena.stage);
   buildViews();
   G.diff = s.diff;
-  newMatch(false, { mode: '1v1', bestOf: s.bestOf, target: s.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
+  newMatch(false, { mode: s.doubles ? '2v2' : '1v1', bestOf: s.bestOf, target: s.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
   G.diff = s.diff;
   realAids = false; showRealTag(); if (matchReal) camZoom = 0;
-  setTimeout(() => { if (storyRun && storyRun.i === i) banner(s.rival, '«' + s.line + '»', s.color); }, 350);
+  setTimeout(() => { if (storyRun && storyRun.i === i) banner(s.doubles ? `${s.rival.name} & ${s.rival2.name}` : s.rival.name, s.doubles ? 'Dobles · tú y Kai' : storyKicker(i), s.rival.accent); }, 350);
 }
-// fin de un partido de la gira: estrellas, monedas y qué viene después
+// fin de un partido de la historia: estrellas, monedas y qué viene después
 function storyOver(won) {
   const { i, pts } = storyRun, s = STORY[i];
   const stars = starsFor(won, pts[0] - pts[1], G.games[1] > 0);
   const res = recordStory(i, stars);
-  storyRun.goto = won && i + 1 < STORY.length ? i + 1 : undefined;
-  if (!won) storyRun.goto = i;
-  $('overKicker').textContent = `La Gira · Sede ${String(i + 1).padStart(2, '0')} · contra ${s.rival}`;
+  storyRun.won = won;
+  storyRun.goto = won ? (i + 1 < STORY.length ? i + 1 : undefined) : i;
+  storyRun.outro = won && res.first && !!s.outro;
+  $('overKicker').textContent = `${storyKicker(i)} · contra ${s.doubles ? s.rival.name + ' & ' + s.rival2.name : s.rival.name}`;
   const st = [0, 1, 2].map(k => `<svg viewBox="0 0 24 24" class="${k < stars ? 'on' : ''}" style="animation-delay:${0.35 + k * 0.25}s"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`).join('');
   const msg = !won ? 'Sin estrellas: inténtalo otra vez'
-    : res.champion ? '¡Campeón de la Gira Ponglímpica!'
-    : res.unlockedNext ? `Nueva sede: ${stageById(STORY[i + 1].stage).name}`
-    : res.newStars ? `+${res.newStars} estrella${res.newStars > 1 ? 's' : ''} nueva${res.newStars > 1 ? 's' : ''}` : 'Sede completada';
+    : res.champion ? '¡Oro en los Juegos Ponglímpicos!'
+    : res.unlockedNext ? `Siguiente: ${stageById(STORY[i + 1].stage).name}`
+    : res.newStars ? `+${res.newStars} estrella${res.newStars > 1 ? 's' : ''} nueva${res.newStars > 1 ? 's' : ''}` : 'Partido superado';
   if (won && res.coins) setTimeout(() => SFX.coin(), 600);
-  return { coins: res.coins, goto: storyRun.goto, html: `<div class="rw-stars">${st}</div>${res.coins ? `<span class="rw-plus">+${res.coins}</span><svg><use href="#i-coin"/></svg>` : ''}<div><b>${msg}</b><span>${storyCleared()}/${STORY.length} sedes · ${totalStars()}/${STORY.length * 3} estrellas · tienes ${PR.coins + (won ? res.coins : 0)} Pongcoins</span></div>` };
+  const label = !won ? 'Reintentar' : storyRun.goto !== undefined ? 'Siguiente' : 'Continuar';
+  return { coins: res.coins, label, html: `<div class="rw-stars">${st}</div>${res.coins ? `<span class="rw-plus">+${res.coins}</span><svg><use href="#i-coin"/></svg>` : ''}<div><b>${msg}</b><span>${storyCleared()}/${STORY.length} partidos · ${totalStars()}/${STORY.length * 3} estrellas · tienes ${PR.coins + (won ? res.coins : 0)} Pongcoins</span></div>` };
+}
+function storyAgain() {
+  const r = storyRun;
+  if (!r.won) return startStory(r.i);
+  storyOutro(() => (r.goto !== undefined ? storyGo(r.goto, true) : toMenu()));
 }
 function refreshStoryPane() {
   const n = storyNext(), s = STORY[n], done = storyCleared();
-  $('navStory').textContent = done >= STORY.length ? `Completa · ${totalStars()}/${STORY.length * 3} ★` : `Sede ${n + 1}/${STORY.length} · ${totalStars()} ★`;
-  $('spNext').innerHTML = `<i style="background-image:url(assets/stages/${s.stage}.jpg)"></i><div><span>${done >= STORY.length ? 'Gira completada · revancha' : 'Próxima parada'}</span><b>${stageById(s.stage).name}</b><em>contra ${s.rival}</em></div>`;
+  $('navStory').textContent = done >= STORY.length ? `Completa · ${totalStars()}/${STORY.length * 3} ★` : `Capítulo ${CHAPTERS[chapterOf(n)].n} · ${n + 1}/${STORY.length}`;
+  $('spNext').innerHTML = `<i style="background-image:url(assets/stages/${s.stage}.jpg)"></i><div><span>${done >= STORY.length ? 'Historia completada · revancha' : 'Siguiente partido'}</span><b>${stageById(s.stage).name}</b><em>contra ${s.doubles ? s.rival.name + ' & ' + s.rival2.name + ' (con Kai)' : s.rival.name}</em></div>`;
   $('spBar').style.width = (done / STORY.length * 100) + '%';
 }
 $('spOpen').onclick = () => openStory();
@@ -712,14 +741,14 @@ $('settingsClose').onclick = () => openSettings(false);
 applyAudioSettings();
 applyQuality();
 function again() {
-  if (storyRun && storyRun.goto !== undefined) return startStory(storyRun.goto);
+  if (storyRun) return storyAgain();
   if (!G.online) return startGame();
   rematch.me = true; netSend({ t: 'rematch' });
   $('againBtn').classList.add('waiting');
   tryRematch();
 }
 $('againBtn').onclick = again;
-$('menuBtn').onclick = () => toMenu();
+$('menuBtn').onclick = () => (storyRun ? storyOutro(() => toMenu()) : toMenu());
 $('resumeBtn').onclick = () => setPause(false);
 $('restartBtn').onclick = startGame;
 $('quitBtn').onclick = () => toMenu();
@@ -973,7 +1002,7 @@ onEvent((type, d) => {
     const sr = storyRun ? storyOver(won) : null;
     const reward = sr ? sr.coins : won ? matchReward({ online: G.online, diff: G.diff, target: G.target, bestOf: G.bestOf }) : 0;
     recordMatch(won, reward); refreshCoins();
-    $('againBtn').querySelector('span').textContent = sr ? (G.winner === 0 && sr.goto !== undefined ? 'Siguiente' : 'Reintentar') : 'Revancha';
+    $('againBtn').querySelector('span').textContent = sr ? sr.label : 'Revancha';
     $('menuBtn').querySelector('span').textContent = sr ? 'Mapa' : 'Menú principal';
     const rw = $('overReward'); rw.classList.remove('hidden');
     rw.className = 'reward ' + (won ? 'won' : 'lost') + (sr ? ' story' : '');
@@ -1070,6 +1099,7 @@ addEventListener('keydown', e => {
     const tag = $('camTag'); tag.textContent = 'Ayudas visuales: ' + (aidsOn() ? 'sí' : 'no'); tag.classList.add('on'); camTagTimer = 1.4;
     SFX.blip(); return;
   }
+  if (comicOpen()) return;
   if (story.isOpen()) { story.key(e.code); return; }
   if (prelobbyOpen()) {
     if (e.code === 'Enter') prelobbyGo(); else if (e.code === 'Escape') show('prelobby', false);
@@ -1127,6 +1157,7 @@ function uiLayer() {
   if (profileOpen) return $('profile');
   if (settingsOpen) return $('settings');
   if (prelobbyOpen()) return $('prelobby');
+  if (comicOpen()) return $('comic');
   if (story.isOpen()) return $('story');
   if (screen === 'pause') return $('pause');
   if (!$('over').classList.contains('hidden')) return $('over');
@@ -1176,6 +1207,7 @@ function gpMove(dx, dy) {
 }
 function gpActivate() {
   const layer = uiLayer(); if (!layer) return;
+  if (layer === $('comic')) { comic.next(); return; }
   const els = focusables(layer);
   if (!gpEl || !els.includes(gpEl)) { setGp(gpDefault(layer, els)); return; }
   if (gpEl.tagName === 'INPUT' && gpEl.type !== 'range') { gpEl.focus(); return; }
@@ -1197,6 +1229,7 @@ function padUI(dt) {
   if (pad.down(BTN.START)) {
     if (layer === $('prelobby')) prelobbyGo();
     else if (layer === $('story')) story.key('Enter');
+    else if (layer === $('comic')) comic.next();
     else if (layer === $('pause')) setPause(false);
     else if (layer === $('over')) again();
     else if (layer === $('menu')) { if (menuPane === 'online' && online.S.active) online.start(); else menu.key('Enter'); }

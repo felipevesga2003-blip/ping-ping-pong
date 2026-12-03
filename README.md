@@ -11,11 +11,14 @@ Ping pong arcade 3D con estilo cartoon, física de efecto real, frijolitos perso
 - **Contra la CPU**: 1 contra 1 o 2 contra 2 (con compañero CPU), al mejor de 1/3/5 juegos, a 5/7/11/21 puntos (prelobby).
 - **Online**: 1 contra 1 o 2 contra 2 con hasta 4 jugadores; los huecos libres los ocupa la CPU.
 
-### Modo historia: La Gira Ponglímpica
-*Menú → Historia*: un mapa con las 11 sedes unidas por una carretera, en tres etapas (I Aficionado · II Profesional · III Leyenda).
-Cada sede tiene su rival propio (Nico Esquina, Kai Ola, Capitana Coral, DJ Topspin, Gran Tauro… y El Rey del Ping en la final del Estadio).
-Ganar abre la siguiente; la dificultad, los puntos y el formato suben (de Fácil a 5 hasta Pro al mejor de 3).
-Estrellas por sede: ★ ganar · ★★ por 4+ puntos de diferencia · ★★★ por 8+ sin ceder un juego. Primera victoria: premio grande de Pongcoins; repetir da +3 y +3 por estrella nueva.
+### Modo historia: «Del parque al oro»
+*Menú → Historia*: un chaval empieza en el parque del barrio con la vieja pala de su abuelo y sube, partido a partido, hasta la final de los Juegos Ponglímpicos.
+- **13 partidos en 3 capítulos** sobre un mapa: I *El barrio* (Parque, Bodega abandonada, Playa) · II *El circuito* (Favela, Azotea, Polo Norte, Fondo del Mar, Discoteca) · III *Los Juegos* (Coliseo, Luna, Infierno, semifinal en el Pabellón y final en el Estadio).
+- **Viñetas tipo cómic** antes de cada partido (y tras algunos): retratos 3D de los personajes, bocadillos, narrador y onomatopeyas. Clic o Enter para avanzar, Esc para saltar.
+- **Kai**, el surfero de la Copa Playa, se hace tu amigo tras ganarle y juega contigo **2 partidos de dobles** (Favela y Discoteca).
+- El protagonista estrena equipación en cada capítulo (camiseta y cinta → chándal → equipación nacional con hachimaki).
+- Parque y Bodega son escenarios sencillos, **sin público ni juez**; luego cada sede es más grande.
+- Estrellas: ★ ganar · ★★ por 4+ puntos · ★★★ por 8+ sin ceder un juego. Primera victoria: premio grande de Pongcoins; repetir da +3 y +3 por estrella nueva.
 
 ### Arcade o Realista (se elige en el prelobby, también online)
 - **Arcade**: el de siempre: rápido, efectos exagerados, cualquier estilo de control.
@@ -121,7 +124,7 @@ src/models.js       materiales toon, piezas con contorno, mesa, bola, cielo
 src/character.js    frijolitos procedurales personalizables + rivales CPU + color rival
 src/arena.js        pista, gradas con afición instanciada por equipo y cambio de escenario
 src/stages.js       los escenarios (cielo, luces, decorado animado)
-src/story.js        modo historia: sedes, rivales, estrellas y mapa de la gira
+src/story.js        modo historia: capítulos, reparto, diálogos, viñetas con retratos 3D y mapa
 src/gamepad.js      lectura del mando (Gamepad API)
 src/referee.js      juez de silla con gestos y gags (señala, censura, se cae, se duerme)
 src/fx.js           estela, sombra, anillos, estrellas, confeti, retícula

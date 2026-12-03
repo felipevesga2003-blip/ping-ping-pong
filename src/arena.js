@@ -58,7 +58,7 @@ export function createArena(scene, lights) {
   // ---------- Gradas laterales ----------
   // lado 0 = izquierda (afición del jugador), lado 1 = derecha (afición de la CPU)
   const TIERS = 4, ROWS = 12, Z0 = -4.4, Z1 = 4.4;
-  const barriers = [], barrierTex = [], barrierMats = [];
+  const barriers = [], barrierTex = [], barrierMats = [], barrierPanels = [];
   for (let side = 0; side < 2; side++) {
     const sx = side === 0 ? -1 : 1;
     // valla publicitaria frente a la grada (color del equipo)
@@ -67,7 +67,7 @@ export function createArena(scene, lights) {
     const mat = new THREE.MeshToonMaterial({ map: tex, color: 0xffffff });
     barrierMats.push(mat);
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, Z1 - Z0 + 0.6), [mat, mat, toon(0x24120f), toon(0x24120f), mat, mat]);
-    panel.position.set(sx * 3.05, 0.25, 0); panel.castShadow = true; scene.add(panel);
+    panel.position.set(sx * 3.05, 0.25, 0); panel.castShadow = true; scene.add(panel); barrierPanels.push(panel);
     const cap = box(0.12, 0.06, Z1 - Z0 + 0.62, 0xffffff, 0.015); cap.position.set(sx * 3.05, 0.53, 0); scene.add(cap);
     barriers.push(cap); barrierTex.push(tex);
   }
@@ -189,14 +189,17 @@ export function createArena(scene, lights) {
     lights.hemi.color.setHex(S.hemi[0]); lights.hemi.groundColor.setHex(S.hemi[1]); lights.hemi.intensity = S.hemi[2];
     lights.sun.color.setHex(S.sun[0]); lights.sun.intensity = S.sun[1];
     ground.visible = S.ground !== null; if (S.ground !== null) ground.material.color.setHex(S.ground);
-    border.material = S.courtGlow ? borderGlow : borderToon; border.material.color.setHex(S.court[0]);
-    court.material.color.setHex(S.court[1]);
+    if (S.court) { border.material = S.courtGlow ? borderGlow : borderToon; border.material.color.setHex(S.court[0]); court.material.color.setHex(S.court[1]); }
     if (lights.table && S.table) lights.table.userData.setColors(S.table[0], S.table[1]);
     ring.material = border.material;
     if (lights.onStage) lights.onStage(S.id);
-    buildTiers(stageGroup, S);
+    // escenarios «pelados» (parque, bodega): sin gradas, sin público y sin vallas
+    const bare = !!S.bare;
+    if (!bare) buildTiers(stageGroup, S);
+    for (const m of [bodies, outlines, shirts, whites, pupils, capsG, sticks, flags, ...barrierPanels, ...barriers]) m.visible = !bare;
+    for (const m of [border, court, ring]) m.visible = S.court !== null;
     stageUpdate = S.build(stageGroup, stageCtx) || null;
-    props = buildFanProps(stageGroup, S.id, fans); props.recolor(teamCols);
+    props = buildFanProps(stageGroup, bare ? '-' : S.id, fans); props.recolor(teamCols);
     scene.add(stageGroup);
   }
   setStage(STAGES[0].id);

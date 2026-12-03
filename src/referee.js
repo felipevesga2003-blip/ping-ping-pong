@@ -258,10 +258,12 @@ export function createReferee(scene, { onBubble, onSound }) {
     return { tick, dispose() { for (const p of parts) p.parent && p.parent.remove(p); } };
   }
 
+  const NO_REF = ['park', 'warehouse'];
   let style = 'base';
   const make = look => { const v = createCharacter(look, { referee: true }); holder.add(v.root); return v; };
   let view = make(LOOKS.base), outfit = dress(view, 'base');
   function setStage(id) {
+    chair.visible = !NO_REF.includes(id);   // en el parque y en la bodega no hay juez
     const want = BY_STAGE[id] || 'base';
     if (want === style) return;
     style = want;
@@ -278,6 +280,7 @@ export function createReferee(scene, { onBubble, onSound }) {
   const emote = (id, dur = 1.6, extra = {}) => { c.emote = { id, t: dur, dur, ...extra }; };
 
   function onPoint(winnerTeam, rally) {
+    if (!chair.visible) return;
     S.sleepT = 0;
     const r = Math.random();
     if (r < 0.1 && S.fall <= 0) {
@@ -297,12 +300,14 @@ export function createReferee(scene, { onBubble, onSound }) {
     const L = LINES[style]; if (L && Math.random() < 0.4) onBubble(L[Math.floor(Math.random() * L.length)], worldHead());
   }
   function onRally(rally) {
+    if (!chair.visible) return;
     S.lastRally = rally;
     if (rally === 14 && Math.random() < 0.6) { emote('sleep', 6); onBubble('Zzz…', worldHead()); }
   }
   function worldHead() { const v = new THREE.Vector3(); view.root.getWorldPosition(v); v.y += 1.25; return v; }
 
   function update(dt, t, ball) {
+    if (!chair.visible) return;
     if (c.emote && (c.emote.t -= dt) <= 0) c.emote = null;
     // la caída: se vuelca hacia fuera, rebota en el suelo, se queda un momento KO y vuelve a subir
     if (S.fall > 0) {
