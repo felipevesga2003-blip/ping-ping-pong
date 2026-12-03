@@ -1341,6 +1341,256 @@ function buildWarehouse(g) {
   };
 }
 
+// =============================================================
+//  ESCENARIOS EXCLUSIVOS DE LA HISTORIA (realistas)
+//  gimnasio del instituto · club de barrio · estación de metro ·
+//  centro de alto rendimiento · Villa Ponglímpica
+// =============================================================
+// público pequeño: frijolitos sueltos que miran la mesa y se balancean
+function watchers(g, spots, colors) {
+  const list = spots.map(([x, y, z, s = 1]) => {
+    const b = miniBean(pick(colors), s); b.position.set(x, y, z); b.lookAt(0, y, z * 0.3); g.add(b);
+    return { b, y, ph: rnd(0, TAU), sp: rnd(1.5, 3) };
+  });
+  return t => { for (const w of list) w.b.position.y = w.y + Math.max(0, Math.sin(t * w.sp + w.ph)) * 0.035; };
+}
+const FANCOLS = [0xffc629, 0x5ec6ea, 0xff6b8b, 0x8bd17c, 0xb48cff, 0xff9f45, 0xf2eadb, 0x4da8ff];
+// cartel pintado en un lienzo y colgado como plano
+function poster(g, w, h, x, y, z, ry, draw, px = 512) {
+  const t = canvasTex(px, Math.round(px * h / w), (c, W, H) => draw(c, W, H));
+  const m = M(new THREE.PlaneGeometry(w, h), glow(0xffffff, { map: t }), x, y, z, g); m.rotation.y = ry; return m;
+}
+const FONT = '"Dela Gothic One", "Arial Black", sans-serif';
+function walls(g, W, D, H, mat, back = true) {
+  M(new THREE.BoxGeometry(W, H, 0.3), mat, 0, H / 2, -D / 2, g);
+  if (back) M(new THREE.BoxGeometry(W, H, 0.3), mat, 0, H / 2, D / 2, g);
+  for (const sx of [-1, 1]) M(new THREE.BoxGeometry(0.3, H, D), mat, sx * W / 2, H / 2, 0, g);
+  M(new THREE.BoxGeometry(W, 0.3, D), ownToon(0x2a2a30), 0, H, 0, g);
+}
+function floor(g, W, D, draw, rep = 1) {
+  const t = canvasTex(1024, 1024, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep);
+  const f = M(new THREE.PlaneGeometry(W, D), ownToon(0xffffff, { map: t }), 0, 0.002, 0, g); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; return f;
+}
+function tubeLights(g, rows, y, color = 0xf4fbff) {
+  const mat = glow(color);
+  for (const [x, z, len, ry = 0] of rows) { const l = M(new THREE.BoxGeometry(len, 0.08, 0.22), mat, x, y, z, g); l.rotation.y = ry; }
+}
+function miniTable(g, x, z, ry, top = 0x2f6bd0) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = ry;
+  const tp = box(1.4, 0.05, 2.6, top, 0.012); tp.position.y = 0.76; t.add(tp);
+  const ln = box(0.02, 0.052, 2.6, 0xffffff, 0, false); ln.position.y = 0.763; t.add(ln);
+  const net = box(1.5, 0.15, 0.02, 0xf2f2f2, 0.006); net.position.y = 0.86; t.add(net);
+  for (const sx of [-0.55, 0.55]) for (const sz of [-1, 1]) { const l = box(0.05, 0.74, 0.05, 0x22252c, 0.006); l.position.set(sx, 0.37, sz); t.add(l); }
+  g.add(t); return t;
+}
+
+// ---------- GIMNASIO DEL INSTITUTO (cap. I) ----------
+function buildGym(g) {
+  floor(g, 30, 30, (c, w, h) => {
+    for (let x = 0; x < w; x += 32) { c.fillStyle = pick(['#d9a066', '#d29a5e', '#dfa86e', '#cf955a']); c.fillRect(x, 0, 32, h); c.fillStyle = 'rgba(80,40,10,.25)'; c.fillRect(x, 0, 2, h); for (let y = rnd(0, 200); y < h; y += rnd(160, 300)) c.fillRect(x, y, 32, 2); }
+    c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.strokeRect(80, 120, w - 160, h - 240);
+    c.beginPath(); c.moveTo(80, h / 2); c.lineTo(w - 80, h / 2); c.stroke(); c.beginPath(); c.arc(w / 2, h / 2, 90, 0, TAU); c.stroke();
+    c.strokeStyle = '#e0352b'; for (const y of [120, h - 120]) { c.beginPath(); c.arc(w / 2, y, 180, y < h / 2 ? 0 : Math.PI, y < h / 2 ? Math.PI : TAU); c.stroke(); }
+  });
+  const wallT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#e9e4c9'; c.fillRect(0, 0, w, h); c.fillStyle = '#4f8a6a'; c.fillRect(0, h * 0.62, w, h * 0.38); c.fillStyle = '#E8301F'; c.fillRect(0, h * 0.6, w, 6); });
+  walls(g, 22, 26, 8, ownToon(0xffffff, { map: wallT }));
+  // ventanales altos con luz de tarde
+  for (const sx of [-1, 1]) for (let z = -10; z <= 10; z += 4) { const w = M(new THREE.PlaneGeometry(3, 1.6), glow(0xfff1cf), sx * 10.84, 6.2, z, g); w.rotation.y = -sx * Math.PI / 2; }
+  tubeLights(g, [[-4, -6, 6], [4, -6, 6], [-4, 2, 6], [4, 2, 6], [-4, 9, 6], [4, 9, 6]], 7.8);
+  // canastas a los dos extremos
+  for (const sz of [-1, 1]) {
+    const h = new THREE.Group(); h.position.set(0, 0, sz * 12.4); h.rotation.y = sz > 0 ? Math.PI : 0;
+    const board = box(1.8, 1.1, 0.06, 0xffffff, 0.012); board.position.set(0, 3.4, 0.4); h.add(board);
+    const sq = box(0.6, 0.45, 0.065, 0xE8301F, 0, false); sq.position.set(0, 3.2, 0.41); h.add(sq);
+    const rim = M(new THREE.TorusGeometry(0.23, 0.02, 6, 20), ownToon(0xff7a1a), 0, 3.05, 0.72, h); rim.rotation.x = Math.PI / 2;
+    const net = M(new THREE.CylinderGeometry(0.23, 0.15, 0.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }), 0, 2.84, 0.72, h);
+    const arm = box(0.1, 0.1, 0.9, 0x2b2b33, 0.01); arm.position.set(0, 3.6, -0.1); h.add(arm);
+    g.add(h);
+  }
+  // grada plegable con alumnos, espalderas y colchonetas
+  for (let r = 0; r < 4; r++) { const st = box(1.1, 0.45, 11, 0xc9955c, 0.012); st.position.set(-9.6 + r * 0.0 - r * 0.0 - (3 - r) * 0, 0.22 + r * 0.45, 0); st.position.x = -7.2 - r * 0.9; g.add(st); }
+  const spots = [];
+  for (let i = 0; i < 14; i++) { const r = Math.floor(rnd(0, 4)); spots.push([-7.2 - r * 0.9, 0.45 + r * 0.45, rnd(-5, 5), 0.95]); }
+  const bob = watchers(g, spots, FANCOLS);
+  for (let k = 0; k < 9; k++) { const bar = box(0.06, 3.2, 0.06, 0xc9955c, 0.008); bar.position.set(10.7, 1.6, -8 + k * 0.45); g.add(bar); }
+  for (let k = 0; k < 8; k++) { const rung = box(0.05, 0.05, 3.7, 0xc9955c, 0.006); rung.position.set(10.66, 0.3 + k * 0.4, -6.2); g.add(rung); }
+  for (let k = 0; k < 3; k++) { const mat = box(2, 0.18, 1.2, 0x2f6bd0, 0.012); mat.position.set(8.6, 0.09 + k * 0.18, 6 + k * 0.05); g.add(mat); }
+  const ropes = [];
+  for (const z of [-2, -0.8, 0.4]) { const rp = M(new THREE.CylinderGeometry(0.03, 0.03, 5, 6), ownToon(0xd6b98a), 0, -2.5, 0, null); const pv = new THREE.Group(); pv.position.set(9.2, 7.8, z); pv.add(rp); g.add(pv); ropes.push(pv); }
+  // pancarta del torneo escolar hecha a mano
+  poster(g, 7, 1.4, 0, 5.6, -12.84, 0, (c, w, h) => {
+    c.fillStyle = '#f7f3e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#E8301F'; c.font = `400 ${h * 0.42}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('TORNEO INTERESCOLAR', w / 2, h * 0.42, w * 0.92); c.fillStyle = '#2f6bd0'; c.font = `700 ${h * 0.2}px sans-serif`; c.fillText('¡ÁNIMO, CAMPEONES! · 2º B', w / 2, h * 0.8, w * 0.92);
+  });
+  const cart = box(1, 0.6, 0.6, 0x9aa0ad, 0.01); cart.position.set(7.6, 0.4, -7.5); g.add(cart);
+  for (let k = 0; k < 6; k++) { const b = sphere(0.14, pick([0xff7a1a, 0xffffff, 0xE8301F]), 0.008); b.position.set(7.3 + (k % 3) * 0.3, 0.78, -7.6 + Math.floor(k / 3) * 0.25); g.add(b); }
+  return t => { bob(t); ropes.forEach((r, i) => { r.rotation.x = Math.sin(t * 0.6 + i) * 0.03; }); };
+}
+
+// ---------- CLUB DE TENIS DE MESA DEL BARRIO (cap. II) ----------
+function buildClub(g) {
+  floor(g, 30, 30, (c, w, h) => { c.fillStyle = '#9b3b33'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2200; i++) { c.fillStyle = `rgba(0,0,0,${rnd(0.02, 0.07)})`; c.fillRect(rnd(0, w), rnd(0, h), 3, 3); } });
+  const wallT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#dfe6ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d3f7a'; c.fillRect(0, h * 0.7, w, h * 0.3); });
+  walls(g, 24, 28, 6.5, ownToon(0xffffff, { map: wallT }));
+  tubeLights(g, [[-6, -8, 4], [0, -8, 4], [6, -8, 4], [-6, 0, 4], [0, 0, 4], [6, 0, 4], [-6, 8, 4], [6, 8, 4]], 6.3);
+  // separadores azules de club alrededor de la pista
+  const sepT = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#1d3f7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = `400 ${h * 0.42}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CLUB PONG CIUDAD', w / 2, h / 2, w * 0.92); });
+  for (const [x, z, ry] of [[-3.3, -2.2, Math.PI / 2], [-3.3, 2.2, Math.PI / 2], [3.3, -2.2, -Math.PI / 2], [3.3, 2.2, -Math.PI / 2], [-1.4, -5.6, 0], [1.4, -5.6, 0]]) {
+    const s = M(new THREE.BoxGeometry(2.6, 0.7, 0.04), ownToon(0xffffff, { map: sepT }), x, 0.35, z, g); s.rotation.y = ry;
+  }
+  // otras mesas con socios entrenando (pelotas que van y vienen)
+  const rallies = [];
+  for (const [x, z] of [[-8.2, -6], [8.2, -6], [-8.2, 4], [8.2, 4]]) {
+    miniTable(g, x, z, 0, pick([0x2f6bd0, 0x2f8f5b]));
+    const a = miniBean(pick(FANCOLS), 0.95), b = miniBean(pick(FANCOLS), 0.95);
+    a.position.set(x, 0, z + 1.9); a.lookAt(x, 0, z - 5); b.position.set(x, 0, z - 1.9); b.lookAt(x, 0, z + 5); g.add(a, b);
+    const ball = sphere(0.035, 0xffb020, 0, false); g.add(ball); rallies.push({ x, z, ball, a, b, ph: rnd(0, 1) });
+  }
+  // vitrina de trofeos, corcho con carteles, reloj y fila de sillas con socios mirando
+  const cab = box(3.2, 1.8, 0.5, 0x6b4a2b, 0.015); cab.position.set(-6, 1.3, -13.6); g.add(cab);
+  const glass = M(new THREE.BoxGeometry(3, 1.6, 0.05), new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.25 }), -6, 1.3, -13.33, g);
+  for (let k = 0; k < 7; k++) { const cup = cyl(0.12, 0.05, 0.32, pick([0xe8b931, 0xc0c4cc, 0xc98a4b]), 0.008); cup.position.set(-7.3 + k * 0.42, k % 2 ? 1.6 : 0.85, -13.45); g.add(cup); }
+  poster(g, 2.6, 1.8, 4.8, 2.2, -13.83, 0, (c, w, h) => {
+    c.fillStyle = '#c9965f'; c.fillRect(0, 0, w, h);
+    const cols = ['#ffffff', '#ffe9a8', '#bfe6ff', '#ffd0d0'];
+    for (let i = 0; i < 6; i++) { c.save(); c.translate(60 + (i % 3) * 150, 60 + Math.floor(i / 3) * 160); c.rotate(rnd(-0.1, 0.1)); c.fillStyle = cols[i % 4]; c.fillRect(0, 0, 120, 140); c.fillStyle = '#333'; for (let l = 0; l < 6; l++) c.fillRect(12, 20 + l * 18, rnd(50, 96), 6); c.fillStyle = '#E8301F'; c.beginPath(); c.arc(60, 6, 7, 0, TAU); c.fill(); c.restore(); }
+  });
+  poster(g, 9, 1.2, 0, 5.2, -13.83, 0, (c, w, h) => { c.fillStyle = '#1d3f7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffc629'; c.font = `400 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CLUB PONG CIUDAD · DESDE 1962', w / 2, h * 0.55, w * 0.92); });
+  const clock = new THREE.Group(); clock.position.set(0, 4.2, -13.8);
+  const face = cyl(0.42, 0.42, 0.06, 0xffffff, 0.015); face.rotation.x = Math.PI / 2; clock.add(face);
+  const hh = box(0.04, 0.22, 0.02, 0x111111, 0, false), mh = box(0.03, 0.34, 0.02, 0x111111, 0, false);
+  const hp = new THREE.Group(), mp = new THREE.Group(); hh.position.y = 0.11; mh.position.y = 0.17; hp.add(hh); mp.add(mh); hp.position.z = mp.position.z = 0.05; clock.add(hp, mp); g.add(clock);
+  const chairs = [];
+  for (let k = 0; k < 8; k++) chairs.push({ x: -5.6, y: 0.22, z: -4 + k * 1.1, sx: 0.5, sy: 0.44, sz: 0.5, c: 0xE8301F });
+  inst(UNIT_BOX(), ownToon(0xffffff), chairs, g, { outline: 0.02 });
+  const bob = watchers(g, [[-5.6, 0.36, -2.9, 0.9], [-5.6, 0.36, -0.7, 0.9], [-5.6, 0.36, 1.5, 0.9], [-5.6, 0.36, 2.6, 0.9]], FANCOLS);
+  const vend = box(1, 2, 0.8, 0xE8301F, 0.015); vend.position.set(10.8, 1, -11); g.add(vend);
+  M(new THREE.PlaneGeometry(0.7, 1.2), glow(0xcfefff), 10.29, 1.2, -11, g).rotation.y = -Math.PI / 2;
+  return t => {
+    bob(t);
+    for (const r of rallies) {
+      const k = (t * 0.9 + r.ph) % 2, f = k < 1 ? k : 2 - k;
+      r.ball.position.set(r.x + Math.sin(t * 1.3 + r.ph * 6) * 0.3, 0.95 + Math.sin(f * Math.PI) * 0.35, r.z + 1.6 - f * 3.2);
+      r.a.rotation.z = Math.sin(t * 3 + r.ph) * 0.05; r.b.rotation.z = Math.sin(t * 3 + r.ph + 1) * 0.05;
+    }
+    mp.rotation.z = -t * 0.1; hp.rotation.z = -t * 0.1 / 12;
+  };
+}
+
+// ---------- ESTACIÓN DE METRO CERRADA (cap. II): torneo urbano, sin juez ----------
+function buildSubway(g) {
+  floor(g, 30, 40, (c, w, h) => { c.fillStyle = '#9a9a96'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 3; for (let x = 0; x < w; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } }, 1);
+  // borde del andén y vías (a la derecha, más bajas)
+  const edge = box(0.5, 0.03, 40, 0xffc629, 0, false); edge.position.set(5.6, 0.015, 0); g.add(edge);
+  const pit = box(6, 1.2, 40, 0x2a2622, 0, false); pit.position.set(8.9, -0.6, 0); g.add(pit);
+  const pitWall = box(0.2, 1.2, 40, 0x6b6b66, 0, false); pitWall.position.set(5.9, -0.6, 0); g.add(pitWall);
+  for (const x of [7.9, 9.4]) { const rail = box(0.08, 0.1, 40, 0xb0b4bc, 0, false); rail.position.set(x, -1.12, 0); g.add(rail); }
+  // azulejos blancos y el nombre de la estación
+  const tiles = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, w, h); c.strokeStyle = '#cfcbc0'; c.lineWidth = 2; for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 16; x < w; x += 32) c.strokeRect(x, y, 32, 16); c.fillStyle = '#2f6bd0'; c.fillRect(0, h * 0.55, w, 18); });
+  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(6, 2);
+  M(new THREE.BoxGeometry(0.3, 6, 40), ownToon(0xffffff, { map: tiles }), -6.5, 3, 0, g);
+  M(new THREE.BoxGeometry(0.3, 6, 40), ownToon(0xffffff, { map: tiles }), 12.2, 3, 0, g);
+  M(new THREE.BoxGeometry(19, 0.3, 40), ownToon(0x3a3a3f), 2.85, 6, 0, g);
+  for (const z of [-9, 9]) poster(g, 5, 0.9, -6.33, 3.6, z, Math.PI / 2, (c, w, h) => { c.fillStyle = '#1d3f7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `400 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PLAZA DEL PONG', w / 2, h * 0.55, w * 0.92); });
+  poster(g, 2, 2.8, -6.33, 1.9, 4, Math.PI / 2, (c, w, h) => { c.fillStyle = '#E8301F'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffc629'; c.beginPath(); c.arc(w / 2, h * 0.38, w * 0.3, 0, TAU); c.fill(); c.fillStyle = '#111'; c.font = `400 ${w * 0.15}px ${FONT}`; c.textAlign = 'center'; c.fillText('TORNEO', w / 2, h * 0.76, w * 0.92); c.fillText('URBANO', w / 2, h * 0.9, w * 0.92); });
+  // columnas, bancos, papelera y luces de techo
+  for (const z of [-12, -6, 6, 12]) { const col = box(0.6, 6, 0.6, 0xe4e0d4, 0.015); col.position.set(4.2, 3, z); g.add(col); }
+  for (const z of [-8, 8]) { const bn = box(2, 0.45, 0.5, 0x5a6170, 0.012); bn.position.set(-5.6, 0.22, z); g.add(bn); }
+  for (let z = -16; z <= 16; z += 4) M(new THREE.BoxGeometry(0.22, 0.08, 3), glow(0xf4fbff), 1, 5.8, z, g);
+  // curiosos que se han quedado a mirar
+  const bob = watchers(g, [[-4.6, 0, -5], [-4.9, 0, -3.8], [-4.4, 0, 3.6], [-4.8, 0, 5.2], [3.6, 0, -6.6], [3.2, 0, 6.8], [-3.2, 0, -7.2]], [0x5a6170, 0x8a8f98, 0xE8301F, 0x2f6bd0, 0xf2eadb, 0x3e7b3a]);
+  // el metro pasa de vez en cuando por la vía
+  const train = new THREE.Group(); train.position.set(8.6, -1.1, -60); g.add(train);
+  const winT = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#d9dde3'; c.fillRect(0, 0, w, h); for (let x = 12; x < w; x += 48) { c.fillStyle = '#fff3c4'; c.fillRect(x, 12, 34, 26); } c.fillStyle = '#E8301F'; c.fillRect(0, h - 14, w, 8); });
+  for (let k = 0; k < 3; k++) { const car = M(new THREE.BoxGeometry(2.6, 2.8, 11), [ownToon(0xffffff, { map: winT }), ownToon(0xffffff, { map: winT }), ownToon(0x9aa0ad), ownToon(0x9aa0ad), ownToon(0xd9dde3), ownToon(0xd9dde3)], 0, 1.5, k * 11.4, train); }
+  let tt = 4;
+  return (t, dt) => {
+    bob(t);
+    tt -= dt;
+    if (tt < 0) { train.position.z += dt * 34; if (train.position.z > 50) { train.position.z = -60; tt = rnd(12, 20); } }
+  };
+}
+
+// ---------- CENTRO DE ALTO RENDIMIENTO (cap. III): concentración de la selección ----------
+function buildTraining(g) {
+  floor(g, 30, 30, (c, w, h) => { c.fillStyle = '#d6d9de'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f6bd0'; c.fillRect(w * 0.3, h * 0.25, w * 0.4, h * 0.5); });
+  walls(g, 24, 28, 7, ownToon(0xf4f4f6));
+  tubeLights(g, [[-5, -6, 8], [5, -6, 8], [-5, 4, 8], [5, 4, 8]], 6.8);
+  // gran bandera de la selección (sol rojo) y lema
+  poster(g, 10, 4.2, 0, 4.2, -13.83, 0, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#E8301F'; c.beginPath(); c.arc(w * 0.28, h / 2, h * 0.32, 0, TAU); c.fill(); c.fillStyle = '#111'; c.font = `400 ${h * 0.2}px ${FONT}`; c.textBaseline = 'middle'; c.fillText('OBJETIVO:', w * 0.5, h * 0.38, w * 0.46); c.fillStyle = '#c9a227'; c.font = `400 ${h * 0.3}px ${FONT}`; c.fillText('ORO', w * 0.5, h * 0.66, w * 0.46); });
+  // pared de espejo, pizarra de tácticas y zona de pesas
+  const mirror = M(new THREE.PlaneGeometry(10, 2.6), new THREE.MeshBasicMaterial({ color: 0xbcd7ea }), -11.84, 1.6, 0, g); mirror.rotation.y = Math.PI / 2;
+  poster(g, 3.2, 2, 11.84, 1.8, -4, -Math.PI / 2, (c, w, h) => { c.fillStyle = '#fafafa'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1d3f7a'; c.lineWidth = 6; c.strokeRect(w * 0.2, h * 0.15, w * 0.6, h * 0.7); c.beginPath(); c.moveTo(w * 0.2, h / 2); c.lineTo(w * 0.8, h / 2); c.stroke(); c.strokeStyle = '#E8301F'; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(w * 0.35, h * 0.78); c.quadraticCurveTo(w * 0.9, h * 0.5, w * 0.62, h * 0.24); c.stroke(); c.setLineDash([]); c.fillStyle = '#E8301F'; c.font = `700 ${h * 0.1}px sans-serif`; c.fillText('¡REVÉS CRUZADO!', w * 0.22, h * 0.1, w * 0.74); });
+  const rack = box(3, 1.2, 0.5, 0x2b2b33, 0.015); rack.position.set(9.6, 0.6, 8); g.add(rack);
+  for (let k = 0; k < 5; k++) { const d = cyl(0.12 + k * 0.02, 0.12 + k * 0.02, 0.3, 0x111111, 0.01); d.rotation.z = Math.PI / 2; d.position.set(8.5 + k * 0.55, 1.3, 8); g.add(d); }
+  for (const z of [3, 5]) { const tm = box(0.9, 0.3, 2, 0x3a3f4a, 0.012); tm.position.set(10, 0.15, z); g.add(tm); const bar = box(0.9, 1.1, 0.08, 0x3a3f4a, 0.01); bar.position.set(10, 0.85, z - 0.95); g.add(bar); }
+  // mesas de entrenamiento: robot lanzapelotas y compañeros de selección
+  miniTable(g, -8, -7, 0); miniTable(g, 8, -7, 0);
+  const robot = new THREE.Group(); robot.position.set(-8, 0.8, -8.5);
+  const rb = cyl(0.25, 0.3, 0.4, 0x111111, 0.012); rb.position.y = 0.2; robot.add(rb);
+  const head = sphere(0.18, 0xE8301F, 0.012); head.position.y = 0.5; robot.add(head);
+  g.add(robot);
+  const shots = [0, 1, 2, 3].map(k => { const b = sphere(0.035, 0xffffff, 0, false); g.add(b); return { b, ph: k * 0.25 }; });
+  const mate = miniBean(0xE8301F, 1); mate.position.set(-8, 0, -5); mate.lookAt(-8, 0, -12); g.add(mate);
+  const p1 = miniBean(0xffffff, 1), p2 = miniBean(0xE8301F, 1); p1.position.set(8, 0, -5); p1.lookAt(8, 0, -12); p2.position.set(8, 0, -9); p2.lookAt(8, 0, 0); g.add(p1, p2);
+  const ball2 = sphere(0.035, 0xffb020, 0, false); g.add(ball2);
+  const bob = watchers(g, [[-6, 0, 7.5], [-5.2, 0, 8.4], [6.8, 0, 2.5]], [0xE8301F, 0xffffff]);
+  // entrenador con su carpeta, en la banda
+  const coach = miniBean(0x1b2a6b, 1.05); coach.position.set(-3.9, 0, 3.6); coach.lookAt(0, 0, 0); g.add(coach);
+  const clip = box(0.22, 0.3, 0.02, 0xc79a5e, 0.006); clip.position.set(0.2, 0.42, 0.22); coach.add(clip);
+  return t => {
+    bob(t);
+    for (const s of shots) { const k = (t * 1.4 + s.ph) % 1; s.b.position.set(-8 + Math.sin(k * 9) * 0.1, 1.35 + Math.sin(k * Math.PI) * 0.3 - k * 0.3, -8.4 + k * 3.6); }
+    mate.rotation.z = Math.sin(t * 5.6) * 0.08; robot.rotation.y = Math.sin(t * 1.2) * 0.35;
+    const k = (t * 0.85) % 2, f = k < 1 ? k : 2 - k; ball2.position.set(8 + Math.sin(t) * 0.25, 0.95 + Math.sin(f * Math.PI) * 0.35, -5.4 - f * 3.2);
+  };
+}
+
+// ---------- VILLA PONGLÍMPICA (cap. III): plaza al anochecer con banderas ----------
+function buildVillage(g) {
+  floor(g, 40, 40, (c, w, h) => { c.fillStyle = '#c8b8a2'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(80,60,40,.25)'; c.lineWidth = 3; for (let y = 0; y < h; y += 48) for (let x = (y / 48 % 2) * 48; x < w; x += 96) c.strokeRect(x, y, 96, 48); }, 2);
+  // residencias de atletas con ventanas encendidas
+  const winT = windowsTexture();
+  for (const [x, z, w, h, ry] of [[-14, -10, 6, 12, 0.3], [-5, -17, 7, 15, 0], [5, -17, 7, 13, 0], [14, -10, 6, 11, -0.3], [-17, 3, 5, 10, Math.PI / 2], [17, 3, 5, 10, -Math.PI / 2]]) {
+    const b = M(new THREE.BoxGeometry(w, h, 4), ownToon(0xf2eadb, { map: winT }), x, h / 2, z, g); b.rotation.y = ry;
+  }
+  // mástiles con banderas de muchos países (inventadas: franjas y soles)
+  const flags = [];
+  const flagTex = () => canvasTex(96, 64, (c, w, h) => {
+    const cols = ['#E8301F', '#ffffff', '#1b2a6b', '#ffc629', '#2f8f5b', '#111111', '#5ec6ea', '#ff9f45'];
+    const kind = Math.floor(rnd(0, 3));
+    if (kind === 0) for (let i = 0; i < 3; i++) { c.fillStyle = pick(cols); c.fillRect(0, i * h / 3, w, h / 3 + 1); }
+    else if (kind === 1) for (let i = 0; i < 3; i++) { c.fillStyle = pick(cols); c.fillRect(i * w / 3, 0, w / 3 + 1, h); }
+    else { c.fillStyle = pick(cols); c.fillRect(0, 0, w, h); c.fillStyle = pick(cols); c.beginPath(); c.arc(w / 2, h / 2, h * 0.28, 0, TAU); c.fill(); }
+  });
+  for (let i = 0; i < 16; i++) {
+    const a = -1.25 + (i / 15) * 2.5, x = Math.sin(a) * 11, z = -Math.cos(a) * 9.5;
+    const pole = cyl(0.04, 0.05, 5, 0xdcdcdc, 0.01); pole.position.set(x, 2.5, z); g.add(pole);
+    const f = M(new THREE.PlaneGeometry(1.2, 0.8, 6, 1), new THREE.MeshToonMaterial({ map: flagTex(), gradientMap: GRAD, side: THREE.DoubleSide }), x + 0.62, 4.5, z, g);
+    flags.push({ f, base: f.geometry.attributes.position.array.slice(), ph: rnd(0, TAU) });
+  }
+  // gran emblema de los Juegos y guirnaldas de luces
+  poster(g, 5, 5, 0, 7.5, -14.9, 0, (c, w, h) => { c.fillStyle = '#1b2a6b'; c.fillRect(0, 0, w, h); hallEmblem(c, w / 2, h * 0.42, w * 0.28); c.fillStyle = '#fff'; c.font = `400 ${h * 0.1}px ${FONT}`; c.textAlign = 'center'; c.fillText('VILLA PONGLÍMPICA', w / 2, h * 0.88, w * 0.92); });
+  const bulbs = [];
+  for (let k = 0; k < 4; k++) {
+    const a0 = -1.1 + k * 0.55, a1 = a0 + 0.55;
+    for (let j = 0; j <= 10; j++) {
+      const u = j / 10, a = a0 + (a1 - a0) * u, x = Math.sin(a) * 9, z = -Math.cos(a) * 7.8, y = 4.2 - Math.sin(u * Math.PI) * 0.7;
+      bulbs.push(M(new THREE.SphereGeometry(0.06, 8, 6), glow(pick([0xffe9a8, 0xffc629, 0xff9f45])), x, y, z, g));
+    }
+  }
+  // atletas paseando en chándal y algunos mirando
+  const walkers = [];
+  for (let i = 0; i < 7; i++) { const b = miniBean(pick([0xE8301F, 0x1b2a6b, 0x2f8f5b, 0xffc629, 0xffffff, 0x5ec6ea]), 1); g.add(b); walkers.push({ b, r: rnd(8, 12), sp: rnd(0.05, 0.1) * (i % 2 ? 1 : -1), a: rnd(0, TAU) }); }
+  const bob = watchers(g, [[-4.2, 0, -5.5], [-3.6, 0, -6.2], [4, 0, -5.8], [4.6, 0, 5.6], [-4.4, 0, 6]], [0xE8301F, 0x1b2a6b, 0xffc629, 0x2f8f5b, 0xffffff]);
+  return t => {
+    bob(t);
+    for (const w of walkers) { w.a += w.sp * 0.016; const x = Math.sin(w.a) * w.r, z = Math.cos(w.a) * w.r * 0.9; w.b.position.set(x, Math.abs(Math.sin(t * 7 + w.r)) * 0.04, z); w.b.rotation.y = w.a + (w.sp > 0 ? Math.PI / 2 : -Math.PI / 2); }
+    for (const fl of flags) { const p = fl.f.geometry.attributes.position; for (let v = 0; v < p.count; v++) { const x0 = fl.base[v * 3]; p.array[v * 3 + 2] = Math.sin(t * 3 + fl.ph + x0 * 4) * 0.08 * (x0 + 0.6); } p.needsUpdate = true; }
+    bulbs.forEach((b, i) => { b.visible = Math.sin(t * 2 + i * 0.7) > -0.85; });
+  };
+}
+
 export const STAGES = [
   { id: 'hall', name: 'Pabellón Ponglímpico', short: 'Pabellón', desc: 'Tenis de mesa olímpico: focos, flashes y silencio antes de cada saque', table: [0x2b5fb3, 0x1c3f80], banner: ['PONGLÍMPICOS 2026', '#c8232b', '#ffffff'],
     sky: ['#04050b', '#0a0e20', '#141a34'], fog: [0x0b0f20, 20, 52], hemi: [0xe4ecff, 0x1a2140, 1.15], sun: [0xffffff, 2.5],
@@ -1375,18 +1625,28 @@ export const STAGES = [
   { id: 'colosseum', name: 'Coliseo Romano', short: 'Coliseo', table: [0x5a2a7a, 0x3a1a52], desc: 'Juegos en la arena ante el César y cincuenta mil romanos', banner: ['LVDI PONGLIANI', '#7a1f16', '#f2b632'],
     sky: ['#4f8fdc', '#f3d39c', '#ffe7c0'], fog: [0xf2d8ac, 55, 150], hemi: [0xfff1dc, 0xb08a5a, 1.45], sun: [0xffe3b8, 2.2],
     ground: 0xe1c28a, court: [0xefe6d2, 0xc9a266], tiers: [0xe6d9bc, 0xd9cba9, 0xcdbd98, 0xc0b088], build: buildColosseum },
-  { id: 'park', name: 'Parque del barrio', short: 'Parque', bare: true, desc: 'Una mesa de cemento entre árboles: sin juez y sin público', table: [0x2f8f5b, 0x1f6b42], banner: ['PARQUE', '#2f8f5b', '#ffffff'],
+  { id: 'park', name: 'Parque del barrio', short: 'Parque', bare: true, story: true, desc: 'Una mesa de cemento entre árboles: sin juez y sin público', table: [0x2f8f5b, 0x1f6b42], banner: ['PARQUE', '#2f8f5b', '#ffffff'],
     sky: ['#4fa6f0', '#a9dcff', '#fff1d0'], fog: [0xd8ecff, 30, 90], hemi: [0xffffff, 0x7ab060, 1.5], sun: [0xfff2dc, 2.2],
     ground: 0x7cc457, court: null, tiers: [0, 0, 0, 0], build: buildPark },
-  { id: 'warehouse', name: 'Bodega abandonada', short: 'Bodega', bare: true, desc: 'Ladrillo, grafitis y una bombilla que se mece: partidos clandestinos', table: [0x3c6b4a, 0x274a32], banner: ['BODEGA', '#3a2a24', '#ffc629'],
+  { id: 'warehouse', name: 'Bodega abandonada', short: 'Bodega', bare: true, story: true, desc: 'Ladrillo, grafitis y una bombilla que se mece: partidos clandestinos', table: [0x3c6b4a, 0x274a32], banner: ['BODEGA', '#3a2a24', '#ffc629'],
     sky: ['#0b0a09', '#16120f', '#211a15'], fog: [0x1a1511, 12, 30], hemi: [0xffe2b8, 0x2a1e16, 0.75], sun: [0xfff0cc, 1.5],
     ground: 0x55504a, court: null, tiers: [0, 0, 0, 0], build: buildWarehouse },
+  { id: 'gym', name: 'Gimnasio del instituto', short: 'Gimnasio', bare: true, story: true, desc: 'Torneo interescolar: parqué, canastas y la clase animando', table: [0x2f6bd0, 0x1c3f80], banner: ['', '#000', '#fff'],
+    sky: ['#e9dcc0', '#e9dcc0', '#e9dcc0'], fog: [0xe9dcc0, 25, 60], hemi: [0xfff4e0, 0x9a7a5a, 1.4], sun: [0xfff1d8, 1.8], ground: 0xd29a5e, court: null, tiers: [0, 0, 0, 0], build: buildGym },
+  { id: 'club', name: 'Club Pong Ciudad', short: 'Club', bare: true, story: true, desc: 'El club del barrio: socios entrenando, trofeos y separadores azules', table: [0x2f6bd0, 0x1c3f80], banner: ['', '#000', '#fff'],
+    sky: ['#dfe6ee', '#dfe6ee', '#dfe6ee'], fog: [0xdfe6ee, 25, 60], hemi: [0xffffff, 0x8a8f98, 1.35], sun: [0xffffff, 1.6], ground: 0x9b3b33, court: null, tiers: [0, 0, 0, 0], build: buildClub },
+  { id: 'subway', name: 'Estación Plaza del Pong', short: 'Metro', bare: true, story: true, desc: 'Torneo urbano en el andén: azulejos, curiosos y el metro que pasa', table: [0x2f8f5b, 0x1f6b42], banner: ['', '#000', '#fff'],
+    sky: ['#9a9a96', '#9a9a96', '#9a9a96'], fog: [0x8f8f8a, 20, 55], hemi: [0xf0f4ff, 0x55504a, 1.2], sun: [0xf4fbff, 1.4], ground: 0x9a9a96, court: null, tiers: [0, 0, 0, 0], build: buildSubway },
+  { id: 'training', name: 'Centro de Alto Rendimiento', short: 'C. A. R.', bare: true, story: true, desc: 'Concentración de la selección: robot lanzapelotas, espejos y pizarra', table: [0x1f4fb8, 0x153a8a], banner: ['', '#000', '#fff'],
+    sky: ['#f4f4f6', '#f4f4f6', '#f4f4f6'], fog: [0xf4f4f6, 25, 60], hemi: [0xffffff, 0xa0a4ad, 1.5], sun: [0xffffff, 1.8], ground: 0xd6d9de, court: null, tiers: [0, 0, 0, 0], build: buildTraining },
+  { id: 'village', name: 'Villa Ponglímpica', short: 'Villa', bare: true, story: true, desc: 'La plaza de los atletas al anochecer, con banderas de todo el mundo', table: [0x1f4fb8, 0x153a8a], banner: ['', '#000', '#fff'],
+    sky: ['#1b2a6b', '#6a4fa8', '#ff9f6a'], fog: [0x6a4fa8, 30, 90], hemi: [0xffe8d8, 0x4a3a6a, 1.25], sun: [0xffd2a8, 1.7], ground: 0xc8b8a2, court: null, tiers: [0, 0, 0, 0], build: buildVillage },
 ];
 export const stageById = id => STAGES.find(s => s.id === id) || STAGES[0];
 // 'random' → uno al azar (distinto del actual si se puede)
 export function resolveStage(id, current) {
   if (id !== 'random') return stageById(id).id;
-  const pool = STAGES.filter(s => s.id !== current);
+  const pool = STAGES.filter(s => s.id !== current && !s.story);
   return pick(pool).id;
 }
 // Libera geometrías/materiales/texturas propios del escenario (los compartidos llevan userData.keep)

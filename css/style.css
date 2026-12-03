@@ -951,12 +951,8 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 .cm-bub.on { opacity: 1; animation: cmPop .32s var(--snap) both; }
 @keyframes cmPop { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
 .cm-bub em { display: block; margin-bottom: 4px; font: 700 11px var(--jost); font-style: normal; letter-spacing: .24em; text-transform: uppercase; color: var(--red); }
-.cm-bub::after { content: ""; position: absolute; bottom: -34px; width: 0; height: 0; border: 18px solid transparent; border-top: 34px solid var(--ink); }
-.cm-bub::before { content: ""; position: absolute; bottom: -24px; width: 0; height: 0; border: 12px solid transparent; border-top: 25px solid #fff; z-index: 1; }
 .cm-bub.l.s0 { left: 16%; } .cm-bub.l.s1 { left: 30%; }
 .cm-bub.r.s0 { right: 16%; } .cm-bub.r.s1 { right: 30%; }
-.cm-bub.l::after { left: 40px; transform: skewX(28deg); } .cm-bub.l::before { left: 46px; transform: skewX(28deg); }
-.cm-bub.r::after { right: 40px; transform: skewX(-28deg); } .cm-bub.r::before { right: 46px; transform: skewX(-28deg); }
 .cm-sfx { position: absolute; z-index: 3; top: 44%; font: 400 clamp(44px, 10vh, 110px)/1 var(--dela); color: var(--red); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; opacity: 0; pointer-events: none; }
 .cm-sfx.on { opacity: 1; animation: cmSfx .4s var(--snap) both; }
 .cm-sfx.l { left: 30%; transform: rotate(-12deg); } .cm-sfx.r { right: 30%; transform: rotate(10deg); }
@@ -976,3 +972,12 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 .sm-beans { display: flex; } .sm-beans .bean + .bean { margin-left: -14px; }
 .sm-rival b small { font: 700 13px var(--zen); color: var(--muted); }
 @media (max-width: 900px) { .cm-bub { max-width: 60%; } .cm-cap { max-width: 80%; } }
+
+/* pico del bocadillo: triángulo de tinta con otro blanco dentro, sin deformar */
+.cm-bub::before, .cm-bub::after { content: ""; position: absolute; clip-path: polygon(0 0, 100% 0, 18% 100%); }
+.cm-bub::before { top: 100%; width: 44px; height: 44px; background: var(--ink); }
+.cm-bub::after { top: calc(100% - 4px); width: 28px; height: 36px; background: #fff; }
+.cm-bub.l::before { left: 34px; } .cm-bub.l::after { left: 42px; }
+.cm-bub.r::before, .cm-bub.r::after { clip-path: polygon(0 0, 100% 0, 82% 100%); }
+.cm-bub.r::before { right: 34px; } .cm-bub.r::after { right: 42px; }
+.cm-cap.mini span { display: none; }

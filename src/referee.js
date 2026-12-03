@@ -258,7 +258,7 @@ export function createReferee(scene, { onBubble, onSound }) {
     return { tick, dispose() { for (const p of parts) p.parent && p.parent.remove(p); } };
   }
 
-  const NO_REF = ['park', 'warehouse'];
+  const NO_REF = ['park', 'warehouse', 'subway'];
   let style = 'base';
   const make = look => { const v = createCharacter(look, { referee: true }); holder.add(v.root); return v; };
   let view = make(LOOKS.base), outfit = dress(view, 'base');

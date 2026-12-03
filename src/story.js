@@ -25,15 +25,16 @@ const KAI = R('Kai', 'surfer', '#00a6c8');
 const TONO = R('Toño', 'grove', '#2fbf71');
 
 export const CHAPTERS = [
-  { n: 'I', name: 'El barrio', kana: 'まち', from: 0, to: 2 },
-  { n: 'II', name: 'El circuito', kana: 'たび', from: 3, to: 7 },
-  { n: 'III', name: 'Los Juegos', kana: 'ゆめ', from: 8, to: 12 },
+  { n: 'I', name: 'El barrio', kana: 'まち', from: 0, to: 3 },
+  { n: 'II', name: 'El circuito', kana: 'たび', from: 4, to: 8 },
+  { n: 'III', name: 'Los Juegos', kana: 'ゆめ', from: 9, to: 12 },
 ];
 export const chapterOf = i => CHAPTERS.findIndex(c => i >= c.from && i <= c.to);
 
 // líneas: [quién, texto, pose?, onomatopeya?] · quién: p = tú, k = Kai, r / r2 = rivales, t = Toño, n = narrador
-// diff: 0 Fácil · 1 Normal · 2 Difícil · 3 Pro
+// diff: 0 Fácil · 1 Normal · 2 Difícil · 3 Pro · la mayoría de sedes son exclusivas de la historia
 export const STORY = [
+  // ---------- I · EL BARRIO ----------
   { id: 'park', stage: 'park', diff: 0, target: 5, bestOf: 1, reward: 10, rival: TONO,
     intro: [['n', 'Todas las tardes, en el parque del barrio, había una mesa de ping pong desconchada…'],
       ['r', '¿Esa pala? Parece del siglo pasado.', 'laugh'],
@@ -43,52 +44,60 @@ export const STORY = [
     intro: [['n', 'Toño cumplió: una bodega abandonada al final de las vías. Sin juez. Sin público.'],
       ['r', 'Aquí abajo nadie aplaude. Solo cuenta quién se queda de pie.', 'idle', 'ゴゴゴ'],
       ['p', 'Mejor. Así nadie te verá perder.', 'taunt']] },
+  { id: 'gym', stage: 'gym', diff: 1, target: 7, bestOf: 1, reward: 13, rival: R('Leo Pupitre', 'scientist', '#2f6bd0'),
+    intro: [['n', 'Torneo interescolar. Media clase en la grada. Y el profe de gimnasia de árbitro.'],
+      ['r', 'He calculado tus ángulos. Tu revés tiene un 34 % de fallo.', 'idle'],
+      ['p', '¿Y has calculado lo que pasa si te lo tiro al cuerpo?', 'taunt', 'ニヤ']] },
   { id: 'beach', stage: 'beach', diff: 1, target: 7, bestOf: 1, reward: 14, rival: KAI,
-    intro: [['n', 'Primer torneo de verdad: la Copa Playa. Con gradas. Con gente.'],
+    intro: [['n', 'Primer torneo abierto: la Copa Playa. Con gradas de verdad. Con gente de fuera.'],
       ['r', '¡Eh, novato! Relaja los hombros, que se te nota el temblor.', 'laugh'],
       ['p', 'No tiemblo. Es… la brisa.', 'sad'],
       ['r', 'Ja. Me caes bien. Pero no te voy a regalar ni un punto.', 'happy']],
     outro: [['k', 'Nadie me había devuelto así el cortado. Nadie.', 'sad'],
       ['p', 'Tú tampoco juegas nada mal.', 'happy'],
       ['k', 'El mes que viene hay dobles en el morro. ¿Hacemos equipo, socio?', 'love', 'ドキ']] },
+  // ---------- II · EL CIRCUITO ----------
   { id: 'favela', stage: 'favela', diff: 1, target: 7, bestOf: 1, reward: 16, doubles: true, rival: R('Rafa Morro', 'vice', '#f0a020'), rival2: R('Duda Morro', 'vice', '#ff5fb2'),
     intro: [['r', '¡Los hermanos Morro nunca han perdido en casa!', 'taunt'],
       ['k', 'Siempre hay una primera vez, ¿verdad, socio?', 'laugh'],
       ['p', 'Tú cubre la derecha. Yo me encargo del resto.', 'swing', 'ドン']] },
-  { id: 'rooftop', stage: 'rooftop', diff: 1, target: 11, bestOf: 1, reward: 18, rival: R('Agente 00-Pong', 'agent', '#5a6170'),
-    intro: [['r', 'Llevo tres torneos estudiándote. Conozco todos tus golpes.', 'idle'],
-      ['p', '¿Y el que todavía no he inventado?', 'taunt', 'ニヤ']] },
-  { id: 'polar', stage: 'polar', diff: 1, target: 11, bestOf: 1, reward: 20, rival: R('Bjorn Escarcha', 'viking', '#7fc4e8'),
-    intro: [['r', 'A veinte bajo cero, el que duda se congela.', 'angry'],
-      ['p', 'Entonces no pienso dudar.', 'swing'],
-      ['r', '¡JA! ¡Eso dicen todos antes del primer saque!', 'laugh']] },
-  { id: 'sea', stage: 'sea', diff: 2, target: 11, bestOf: 1, reward: 22, rival: R('Capitana Coral', 'pirate', '#1f7a8c'),
-    intro: [['r', 'Mi cortado te hundirá más hondo que un ancla.', 'taunt'],
-      ['p', 'Aprendí a nadar en el parque. Contra Toño.', 'happy']] },
-  { id: 'neon', stage: 'neon', diff: 2, target: 11, bestOf: 1, reward: 24, doubles: true, rival: R('DJ Topspin', 'dj', '#d43bd1'), rival2: R('MC Slice', 'punk', '#7bdff2'),
-    intro: [['k', 'Si ganamos esta, nos llaman de la selección. ¡Los dos!', 'happy'],
+  { id: 'club', stage: 'club', diff: 1, target: 11, bestOf: 1, reward: 18, rival: R('Maestro Ramiro', 'wizard', '#1d3f7a'),
+    intro: [['n', 'El Club Pong Ciudad. Sesenta años de trofeos. Para entrar en el equipo, hay que ganar al socio más viejo.'],
+      ['r', 'Llevo cuarenta años en esta mesa, chaval. He visto mil palas como la tuya.', 'idle'],
+      ['p', '¿Y alguna ganó aquí?', 'taunt'],
+      ['r', 'Una. La de tu abuelo.', 'happy', 'ドキ']] },
+  { id: 'subway', stage: 'subway', diff: 2, target: 11, bestOf: 1, reward: 20, rival: R('Kenji Exprés', 'ninja', '#E8301F'),
+    intro: [['n', 'Torneo urbano en la estación cerrada. El metro sigue pasando cada pocos minutos.'],
+      ['r', 'Cuando pase el tren no vas a oír ni la bola.', 'taunt', 'ゴォォ'],
+      ['p', 'No me hace falta oírla. Solo verla.', 'idle']] },
+  { id: 'neon', stage: 'neon', diff: 2, target: 11, bestOf: 1, reward: 22, doubles: true, rival: R('DJ Topspin', 'dj', '#d43bd1'), rival2: R('MC Slice', 'punk', '#7bdff2'),
+    intro: [['n', 'Exhibición nocturna en la discoteca: el ganador entra en la lista de la selección.'],
+      ['k', 'Si ganamos esta, nos llaman de la selección. ¡A los dos!', 'happy'],
       ['r', 'Subo el tempo hasta que perdáis el compás.', 'taunt', 'ズン'],
       ['p', 'Kai, ¿bailamos?', 'laugh']] },
-  { id: 'colosseum', stage: 'colosseum', diff: 2, target: 11, bestOf: 3, reward: 28, rival: R('Gran Tauro', 'sumo', '#b5432a'),
-    intro: [['n', 'Seleccionado. Ahora toca ganarse la plaza para los Juegos Ponglímpicos.'],
-      ['r', 'El César mira. Solo uno sale de la arena con la pala.', 'angry', 'ドドド'],
-      ['p', 'Pues que vaya preparando el pulgar hacia arriba.', 'taunt']] },
-  { id: 'moon', stage: 'moon', diff: 3, target: 11, bestOf: 1, reward: 32, rival: R('Comandante Luna', 'ranger', '#6b5bd6'),
-    intro: [['r', 'Con un sexto de gravedad, mi liftado no baja nunca.', 'idle'],
-      ['p', 'Entonces te lo devuelvo antes de que suba.', 'swing', 'シュッ']] },
-  { id: 'hell', stage: 'hell', diff: 3, target: 11, bestOf: 3, reward: 36, rival: R('Lucho Brasas', 'saiyan', '#d8261c'),
-    intro: [['r', 'Aquí abajo hasta la red echa humo. ¿Sudas ya?', 'laugh'],
-      ['p', 'Sudo desde la bodega. Ya estoy acostumbrado.', 'idle']] },
+  { id: 'rooftop', stage: 'rooftop', diff: 2, target: 11, bestOf: 1, reward: 24, rival: R('Agente 00-Pong', 'agent', '#5a6170'),
+    intro: [['n', 'Última prueba de selección, en la azotea del patrocinador. Mira medio país.'],
+      ['r', 'Llevo tres torneos estudiándote. Conozco todos tus golpes.', 'idle'],
+      ['p', '¿Y el que todavía no he inventado?', 'taunt', 'ニヤ']] },
+  // ---------- III · LOS JUEGOS ----------
+  { id: 'training', stage: 'training', diff: 2, target: 11, bestOf: 3, reward: 30, rival: R('Bjorn Escarcha', 'viking', '#7fc4e8'),
+    intro: [['n', 'Concentración de la selección. Solo hay una plaza para los individuales de los Juegos.'],
+      ['r', 'Soy el capitán desde hace seis años. La plaza es mía.', 'angry'],
+      ['p', 'Pues defiéndela en la mesa, capitán.', 'swing', 'ドン']] },
+  { id: 'village', stage: 'village', diff: 3, target: 11, bestOf: 1, reward: 34, rival: R('Lucho Brasas', 'saiyan', '#d8261c'),
+    intro: [['n', 'Villa Ponglímpica. Banderas de todo el mundo. Un partido de exhibición para abrir los Juegos.'],
+      ['r', 'En mi país me llaman «el Volcán». Ahora verás por qué.', 'laugh'],
+      ['p', 'En mi barrio me llamaban «el de la pala vieja».', 'happy']] },
   { id: 'hall', stage: 'hall', diff: 3, target: 11, bestOf: 3, reward: 44, rival: R('Mei Relámpago', 'karateka', '#2f6bd0'),
     intro: [['n', 'Juegos Ponglímpicos. Semifinal. El pabellón contiene la respiración.'],
       ['r', 'Nadie llega tan lejos con una pala tan vieja.', 'idle'],
-      ['p', 'Esta pala ha ganado en un parque, en una bodega y en la Luna.', 'taunt', 'キラ'],
+      ['p', 'Ha ganado en un parque, en una bodega y en el metro.', 'taunt', 'キラ'],
       ['r', 'Entonces será un honor romperle la racha.', 'swing']] },
   { id: 'olympic', stage: 'olympic', diff: 3, target: 11, bestOf: 3, reward: 60, rival: R('El Rey del Ping', 'king', '#c9a227'),
-    intro: [['r', 'Del parque a mi final. Conmovedor.', 'laugh'],
+    intro: [['n', 'La final. Ochenta mil personas en el Estadio Ponglímpico.'],
+      ['r', 'Del parque a mi final. Conmovedor.', 'laugh'],
       ['p', 'Toño, la bodega, Kai… Todos vienen conmigo a esta mesa.', 'idle'],
-      ['r', 'Pues que miren bien. Hoy verán a un campeón de verdad.', 'taunt', 'ゴゴゴ'],
-      ['p', 'Eso pienso.', 'swing', 'ドン']],
+      ['r', 'Pues que miren bien. Hoy verán a un campeón de verdad.', 'taunt', 'ゴゴゴ']],
     outro: [['k', '¡ORO! ¡Del parque al oro, socio!', 'happy', 'ワーッ'],
       ['t', '¡Yo le enseñé todo! …Bueno, casi nada.', 'laugh'],
       ['p', 'Mañana… ¿partido en el parque?', 'happy']], outroCast: { left: ['p', 'k'], right: ['t'] } },
@@ -175,6 +184,7 @@ export function playComic({ stage, kicker, lines, cast, left, right, onDone, bli
     root.querySelector('#cmDots').innerHTML = lines.map((_, j) => `<b class="${j <= k ? 'on' : ''}"></b>`).join('');
     const bub = root.querySelector('#cmBub'), sfxEl = root.querySelector('#cmSfx'), cap = root.querySelector('#cmCap');
     Object.entries(figs).forEach(([w, img]) => img.classList.toggle('talk', w === who));
+    cap.classList.toggle('mini', who !== 'n');
     if (who === 'n') {
       cap.innerHTML = `<b>${esc(kicker)}</b><span>${esc(text)}</span>`; cap.classList.remove('cm-new'); void cap.offsetWidth; cap.classList.add('cm-new');
       bub.className = 'cm-bub';

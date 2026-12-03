@@ -93,7 +93,7 @@ const aidsOn = () => (matchReal ? realAids : !!+settings.aids);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('ppp-settings') || '{}')); } catch (e) { /* sin storage */ }
 if (!CONTROLS[settings.control]) settings.control = 'classic';
 settings.look = { ...DEFAULT_LOOK, ...(settings.look || {}) };
-if (settings.stage !== 'random' && !STAGES.some(s => s.id === settings.stage)) settings.stage = 'hall';   // el Parque ya no existe
+if (settings.stage !== 'random' && !STAGES.some(s => s.id === settings.stage && !s.story)) settings.stage = 'hall';   // el Parque ya no existe
 arena.setStage(settings.stage === 'random' ? 'hall' : settings.stage);
 // la pala activa del Taller manda sobre el aspecto de la raqueta
 function syncPaddleLook() {
@@ -248,7 +248,7 @@ document.querySelectorAll('#prelobby .seg2[data-k]').forEach(s => s.addEventList
 function renderStages() {
   const card = (id, name, bg) => `<button class="st-card${settings.stage === id ? ' on' : ''}" data-st="${id}"><i style="background:${bg}"></i><span>${name}</span></button>`;
   const hex = n => '#' + n.toString(16).padStart(6, '0');
-  $('plStages').innerHTML = STAGES.map(s => card(s.id, s.short || s.name, `url(assets/stages/${s.id}.jpg) center / cover, ${s.sky[1]}`)).join('')
+  $('plStages').innerHTML = STAGES.filter(s => !s.story).map(s => card(s.id, s.short || s.name, `url(assets/stages/${s.id}.jpg) center / cover, ${s.sky[1]}`)).join('')
     + card('random', 'Aleatorio', 'repeating-linear-gradient(135deg, #E8301F 0 10px, #FFC629 10px 20px)');
   const s = settings.stage === 'random' ? null : stageById(settings.stage);
   $('plStageDesc').textContent = s ? s.name + ' · ' + s.desc : 'Uno distinto cada partido';

@@ -13,11 +13,12 @@ Ping pong arcade 3D con estilo cartoon, física de efecto real, frijolitos perso
 
 ### Modo historia: «Del parque al oro»
 *Menú → Historia*: un chaval empieza en el parque del barrio con la vieja pala de su abuelo y sube, partido a partido, hasta la final de los Juegos Ponglímpicos.
-- **13 partidos en 3 capítulos** sobre un mapa: I *El barrio* (Parque, Bodega abandonada, Playa) · II *El circuito* (Favela, Azotea, Polo Norte, Fondo del Mar, Discoteca) · III *Los Juegos* (Coliseo, Luna, Infierno, semifinal en el Pabellón y final en el Estadio).
+- **13 partidos en 3 capítulos**, todo en sitios reales: I *El barrio* (Parque, Bodega abandonada, Gimnasio del instituto, Copa Playa) · II *El circuito* (Favela, Club Pong Ciudad, Estación de metro, Discoteca, Azotea) · III *Los Juegos* (Centro de Alto Rendimiento, Villa Ponglímpica, semifinal en el Pabellón y final en el Estadio).
+- **7 escenarios exclusivos de la historia** (Parque, Bodega, Gimnasio, Club, Metro, C. A. R. y Villa): no salen en Partido rápido ni en Aleatorio.
 - **Viñetas tipo cómic** antes de cada partido (y tras algunos): retratos 3D de los personajes, bocadillos, narrador y onomatopeyas. Clic o Enter para avanzar, Esc para saltar.
 - **Kai**, el surfero de la Copa Playa, se hace tu amigo tras ganarle y juega contigo **2 partidos de dobles** (Favela y Discoteca).
 - El protagonista estrena equipación en cada capítulo (camiseta y cinta → chándal → equipación nacional con hachimaki).
-- Parque y Bodega son escenarios sencillos, **sin público ni juez**; luego cada sede es más grande.
+- Parque, Bodega y Metro van **sin juez**; el público crece con cada capítulo (la clase en el gimnasio, socios del club, curiosos en el andén, atletas en la Villa… hasta el estadio lleno).
 - Estrellas: ★ ganar · ★★ por 4+ puntos · ★★★ por 8+ sin ceder un juego. Primera victoria: premio grande de Pongcoins; repetir da +3 y +3 por estrella nueva.
 
 ### Arcade o Realista (se elige en el prelobby, también online)
