@@ -9,7 +9,7 @@ import { createTable, createBall } from './models.js';
 import { STAGES, stageById, resolveStage } from './stages.js';
 import { createGamepad, BTN } from './gamepad.js';
 import { createCharacter, DEFAULT_LOOK, CPU_LOOKS, rivalColor, cpuLookFor, hueDist, randomCpuLook, fixCpuSkin } from './character.js';
-import { applyRemoteHit, applyRemotePoint, setRemoteState, localState, ballSnapshot, doEmote } from './game.js';
+import { applyRemoteHit, applyRemotePoint, applyMatchSync, matchSync, setRemoteState, localState, ballSnapshot, doEmote } from './game.js';
 import { createOnline } from './online.js';
 import { createArena } from './arena.js';
 import { createReferee } from './referee.js';
@@ -334,6 +334,7 @@ function handleNet(m) {
     case 'st': setRemoteState(li, m, rot); break;
     case 'hit': applyRemoteHit(m, li, rot, (online.S.rtt / 2000) * timeScale()); break;
     case 'pt': applyRemotePoint(m, rot); break;
+    case 'sync': if (!online.S.isHost && applyMatchSync(m, rot)) refreshHUD(); break;
     case 'emote': doEmote(li, m.id, true); break;
     case 'power': if (G.chars[li]) activatePower(G.chars[li].team, m.id); break;
     case 'rematch': rematch.them.add(m.from); tryRematch(); break;
@@ -341,6 +342,13 @@ function handleNet(m) {
     case 'bye': if (G.chars.length === 2) onlineClosed(`${roster[li] ? roster[li].look.name : 'Tu rival'} abandonó el partido.`); break;
     default: break;
   }
+}
+// el anfitrión reparte su marcador mientras se saca (corrige desajustes de quién saca)
+let syncT = 0;
+function hostSync(dt) {
+  if (!G.online || !online.S.isHost || G.phase !== 'serve') { syncT = 0; return; }
+  if ((syncT -= dt) > 0) return;
+  syncT = 0.5; netSend({ t: 'sync', ...matchSync() });
 }
 function netSend(m, li = 0) { online.send({ ...m, from: globalOf(li), ft: myFrame() }); }
 function onlineClosed(reason) {
@@ -1515,6 +1523,7 @@ function frame(now) {
 
   // Online: mi estado al rival 20 veces por segundo + indicador de ping
   if (G.online && screen !== 'menu') {
+    hostSync(dt);
     stTimer -= dt;
     if (stTimer <= 0) {
       stTimer = 0.05;

@@ -400,6 +400,21 @@ export function applyRemotePoint(m, flip) {
   // el marcador del emisor ya incluye este punto; lo aplico antes de procesar el fin de juego
   award(w, m.reason, { remote: true, score: f(m.score), games: f(m.gamesBefore || m.games) });
 }
+// Online: el anfitrión manda durante el saque su marcador (fuente de verdad). Si el mío
+// se ha desviado (punto perdido, pestaña congelada…) lo corrijo y rehago el saque, así
+// todos coinciden en quién saca y el partido no se queda bloqueado.
+export function matchSync() {
+  return { score: [...G.score], games: [...G.games], gameNo: G.gameNo, gfs: G.gameFirstServer };
+}
+export function applyMatchSync(m, flip) {
+  if (G.phase !== 'serve' || G.winner >= 0 || !m.score) return false;
+  const f = a => (flip ? [a[1], a[0]] : [...a]);
+  const score = f(m.score), games = f(m.games), gfs = flip ? 1 - m.gfs : m.gfs;
+  if (score[0] === G.score[0] && score[1] === G.score[1] && games[0] === G.games[0] && games[1] === G.games[1] && G.gameNo === m.gameNo && G.gameFirstServer === gfs) return false;
+  G.score = score; G.games = games; G.gameNo = m.gameNo; G.gameFirstServer = G.firstServer = gfs; G.gameEnd = false; G.pendingAward = null;
+  startServe();
+  return true;
+}
 export function setRemoteState(li, st, rotate) {
   const r = G.chars[li], k = rotate ? -1 : 1;
   if (!r || !r.remote) return;
