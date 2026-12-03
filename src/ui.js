@@ -301,8 +301,24 @@ export function createMenu({ settings, onChange, onPlay, blip, onLook, onPane, o
 
   function setStyle(v) { if (settings.control === v) return; settings.control = v; onChange(); refresh(); renderHelp(v); blip(); }
 
+  // intención de ratón: si el puntero viaja hacia el panel (derecha), cruzar otro
+  // botón no cambia de sección; solo cambia si se detiene encima un instante
+  let mx = 0, my = 0, vx = 0, vy = 0, mt = 0, hoverT = 0;
+  addEventListener('mousemove', e => {
+    const now = performance.now(), dt = Math.max(8, now - mt);
+    vx = vx * 0.5 + (e.clientX - mx) / dt * 0.5; vy = vy * 0.5 + (e.clientY - my) / dt * 0.5;
+    mx = e.clientX; my = e.clientY; mt = now;
+  }, { passive: true });
   items.forEach((el, j) => {
-    el.addEventListener('mouseenter', () => select(j));
+    const towardPanel = () => vx > 0.25 && vx > Math.abs(vy) * 0.5 && performance.now() - mt < 60;
+    const tryHover = () => {
+      clearTimeout(hoverT);
+      if (!towardPanel()) { select(j); return; }
+      hoverT = setTimeout(() => { if (el.matches(':hover')) tryHover(); }, 90);
+    };
+    el.addEventListener('mouseenter', tryHover);
+    el.addEventListener('mousemove', () => { if (j !== sel && !towardPanel()) { clearTimeout(hoverT); select(j); } });
+    el.addEventListener('mouseleave', () => clearTimeout(hoverT));
     el.addEventListener('click', () => { if (NAV[j] === 'play') onPlay(); else select(j); });
   });
   document.querySelectorAll('.sel').forEach(s => s.addEventListener('click', e => {

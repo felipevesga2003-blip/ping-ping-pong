@@ -448,7 +448,7 @@ $('coinChip').onclick = () => { SFX.blip(); menu.go('shop'); };
 let profileOpen = false, pendingJoin = null;
 function openProfile(first) {
   profileOpen = true; show('profile', true);
-  $('pfKicker').textContent = first ? 'Bienvenido al Torneo del Parque' : 'Tu perfil';
+  $('pfKicker').textContent = first ? 'Bienvenido al Torneo Ponglímpico' : 'Tu perfil';
   $('pfTitle').textContent = first ? '¿Cómo te llamas?' : 'Tu perfil';
   show('pfText', first); show('pfClose', !first); show('pfStats', !first);
   $('pfName').value = first && settings.look.name === 'Tú' ? '' : settings.look.name;
