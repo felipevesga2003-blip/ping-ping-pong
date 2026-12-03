@@ -151,6 +151,10 @@
         <span class="nav-txt" data-kana="しあい"><span class="lbl">Jugar</span><span class="sub">Partido rápido contra la CPU</span></span>
         <span class="idx">01</span>
       </button>
+      <button class="nav-item" data-id="story">
+        <span class="nav-txt" data-kana="たび"><span class="lbl">Historia</span><span class="sub" id="navStory">La Gira Ponglímpica</span></span>
+        <span class="idx">02</span>
+      </button>
       <button class="nav-item" data-id="online">
         <span class="nav-txt" data-kana="たいせん"><span class="lbl">Online</span><span class="sub" id="navOnline">Juega contra un amigo</span></span>
         <span class="idx">02</span>
@@ -180,6 +184,16 @@
 
 
   <section class="menu-panel">
+    <!-- HISTORIA -->
+    <div class="pane" data-pane="story">
+      <div class="card sp-card">
+        <div class="card-head"><span class="kicker">Modo historia</span><h3>La Gira Ponglímpica</h3></div>
+        <p class="sp-intro">Once sedes, once rivales. Gana cada partido para abrir la siguiente parada del mapa: de aficionado a leyenda.</p>
+        <div class="sp-next" id="spNext"></div>
+        <div class="sp-bar"><i id="spBar"></i></div>
+        <button class="cta" id="spOpen"><span class="cta-txt">Abrir el mapa</span><kbd>Enter</kbd></button>
+      </div>
+    </div>
     <!-- JUGAR -->
     <div class="pane" data-pane="play">
       <div class="card">
@@ -406,6 +420,9 @@
   </div>
 </div>
 
+<!-- ================= MODO HISTORIA ================= -->
+<div id="story" class="screen hidden"></div>
+
 <!-- ================= FIN DE PARTIDO ================= -->
 <div id="over" class="screen dim hidden">
   <div class="sheet wide">
@@ -515,7 +532,7 @@
   // la fecha de publicación y cargo todos los módulos del juego con esa marca. window.__BUILD sirve además
   // para avisar en las salas online si dos jugadores tienen versiones distintas.
   (function () {
-    var MODS = ["arena.js","audio.js","character.js","config.js","fanprops.js","fx.js","game.js","gamepad.js","lobby.js","main.js","models.js","net.js","online.js","physics.js","progress.js","referee.js","stages.js","ui.js","workshop.js"];
+    var MODS = ["arena.js","audio.js","character.js","config.js","fanprops.js","fx.js","game.js","gamepad.js","lobby.js","main.js","models.js","net.js","online.js","physics.js","progress.js","referee.js","stages.js","story.js","ui.js","workshop.js"];
     function boot(v) {
       window.__BUILD = v;
       var imports = { three: './vendor/three.module.js', 'three/addons/': './vendor/addons/' };

@@ -11,6 +11,12 @@ Ping pong arcade 3D con estilo cartoon, física de efecto real, frijolitos perso
 - **Contra la CPU**: 1 contra 1 o 2 contra 2 (con compañero CPU), al mejor de 1/3/5 juegos, a 5/7/11/21 puntos (prelobby).
 - **Online**: 1 contra 1 o 2 contra 2 con hasta 4 jugadores; los huecos libres los ocupa la CPU.
 
+### Modo historia: La Gira Ponglímpica
+*Menú → Historia*: un mapa con las 11 sedes unidas por una carretera, en tres etapas (I Aficionado · II Profesional · III Leyenda).
+Cada sede tiene su rival propio (Nico Esquina, Kai Ola, Capitana Coral, DJ Topspin, Gran Tauro… y El Rey del Ping en la final del Estadio).
+Ganar abre la siguiente; la dificultad, los puntos y el formato suben (de Fácil a 5 hasta Pro al mejor de 3).
+Estrellas por sede: ★ ganar · ★★ por 4+ puntos de diferencia · ★★★ por 8+ sin ceder un juego. Primera victoria: premio grande de Pongcoins; repetir da +3 y +3 por estrella nueva.
+
 ### Arcade o Realista (se elige en el prelobby, también online)
 - **Arcade**: el de siempre: rápido, efectos exagerados, cualquier estilo de control.
 - **Realista**: ritmo más lento (×0,66), gravedad real, arrastre del aire, Magnus moderado y bote con
@@ -114,7 +120,8 @@ src/game.js         reglas, golpeo, saque, IA, sincronización online (sin rende
 src/models.js       materiales toon, piezas con contorno, mesa, bola, cielo
 src/character.js    frijolitos procedurales personalizables + rivales CPU + color rival
 src/arena.js        pista, gradas con afición instanciada por equipo y cambio de escenario
-src/stages.js       los 10 escenarios (cielo, luces, decorado animado)
+src/stages.js       los escenarios (cielo, luces, decorado animado)
+src/story.js        modo historia: sedes, rivales, estrellas y mapa de la gira
 src/gamepad.js      lectura del mando (Gamepad API)
 src/referee.js      juez de silla con gestos y gags (señala, censura, se cae, se duerme)
 src/fx.js           estela, sombra, anillos, estrellas, confeti, retícula

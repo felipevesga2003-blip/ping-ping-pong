@@ -199,7 +199,7 @@ function renderHelp(mode = helpMode) {
 const NAV = [...document.querySelectorAll('.nav-item')].map(el => el.dataset.id);
 const LOOK_OPTS = { height: HEIGHTS, width: WIDTHS, eyes: EYES, ears: EARS, shirt: SHIRTS, pants: PANTS, hat: HATS, glasses: GLASSES, face: FACES, neck: NECKS, back: BACKS };
 
-export function createMenu({ settings, onChange, onPlay, blip, onLook, onPane, onBuy, deny }) {
+export function createMenu({ settings, onChange, onPlay, onStory, blip, onLook, onPane, onBuy, deny }) {
   let sel = 0;
   const items = [...document.querySelectorAll('.nav-item')];
 
@@ -325,7 +325,7 @@ export function createMenu({ settings, onChange, onPlay, blip, onLook, onPane, o
     el.addEventListener('mouseenter', hover);
     el.addEventListener('mousemove', hover);
     el.addEventListener('mouseleave', () => { clearTimeout(hoverT); el.classList.remove('aim'); });
-    el.addEventListener('click', () => { el.classList.remove('aim'); if (NAV[j] === 'play') onPlay(); else select(j); });
+    el.addEventListener('click', () => { el.classList.remove('aim'); if (NAV[j] === 'play') onPlay(); else { select(j); if (NAV[j] === 'story') onStory(); } });
   });
   document.querySelectorAll('.sel').forEach(s => s.addEventListener('click', e => {
     const b = e.target.closest('.arr'); if (b) cycle(s.dataset.k, +b.dataset.d);
@@ -368,7 +368,7 @@ export function createMenu({ settings, onChange, onPlay, blip, onLook, onPane, o
       if (NAV[sel] === 'char') cycleLook('hat', d);
       else if (NAV[sel] === 'style') setStyle(settings.control === 'classic' ? 'free' : 'classic');
       else if (NAV[sel] === 'rules') cycle('diff', d);
-    } else if (code === 'Enter' || code === 'Space') onPlay();
+    } else if (code === 'Enter' || code === 'Space') { if (NAV[sel] === 'story') onStory(); else onPlay(); }
   }
 
   renderHelp(settings.control);

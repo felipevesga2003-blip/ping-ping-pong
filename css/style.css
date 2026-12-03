@@ -820,3 +820,107 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 #nav { transform: rotate(-10deg); }
 .nav-item.aim:not(.active) { background: var(--white); translate: 0 0; }
 .nav-item.aim:not(.active) .sub { display: none; }
+
+/* =============================================================
+   MODO HISTORIA — mapa de la Gira Ponglímpica
+   tablero de papel, carretera de tinta en serpiente, sedes como
+   medallas con su foto; la tarjeta de la sede a la derecha
+   ============================================================= */
+.nav-item:nth-child(8) { margin-left: 252px; animation-delay: .28s; }
+#nav { top: 46vh; }
+@media (max-height: 760px) { #nav { top: 44vh; } }
+
+#story { display: flex; gap: 2vw; padding: 3vh 3vw; background: var(--grain), var(--tone), var(--paper); overflow: hidden; }
+#story.hidden { display: none; }
+#story::before { content: ""; position: absolute; left: -16vh; bottom: -30vh; width: 70vh; height: 70vh; border-radius: 50%; background: var(--red); pointer-events: none; }
+.sm-board { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; animation: panelIn .45s var(--ease) both; }
+.sm-head { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; position: relative; z-index: 2; }
+.sm-head .sheet-title { font-size: clamp(30px, 5.4vh, 54px); line-height: .95; margin: 8px 0 0; }
+.sm-tally { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: baseline; padding: 6px 14px; background: var(--ink); color: var(--white); transform: rotate(-6deg); margin-bottom: 6px; }
+.sm-tally b { font: 400 24px/1.1 var(--dela); color: var(--yellow); }
+.sm-tally small { font-size: 13px; color: var(--white); opacity: .6; }
+.sm-tally span { font: 700 9.5px var(--jost); letter-spacing: .22em; text-transform: uppercase; }
+.sm-map { position: relative; flex: 1; min-height: 0; margin: 2vh 2vw 3vh 3vw; }
+.sm-path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sm-road { fill: none; stroke: var(--ink); stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sm-dash { fill: none; stroke: var(--paper); stroke-width: 3; stroke-dasharray: 12 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sm-done { fill: none; stroke: var(--yellow); stroke-width: 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sm-tier { position: absolute; transform: translate(-50%, -50%) rotate(-6deg); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; background: var(--paper); border: 2.5px solid var(--ink); white-space: nowrap; z-index: 1; }
+.sm-tier b { padding: 1px 7px; background: var(--red); color: var(--white); font: 400 15px/1.2 var(--dela); }
+.sm-tier span { font: 400 13px var(--dela); text-transform: uppercase; }
+.sm-tier i { font: 900 10px var(--zen); font-style: normal; color: var(--red); }
+
+.sm-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; --d: clamp(58px, 10.5vh, 104px); }
+.sm-node.final { --d: clamp(74px, 13.5vh, 132px); }
+.sm-disc { position: relative; width: var(--d); height: var(--d); border-radius: 50%; background: var(--ink); box-shadow: 6px 6px 0 var(--ink); border: 4px solid var(--ink); overflow: hidden; transition: transform .18s var(--snap), box-shadow .18s; }
+.sm-disc i { position: absolute; inset: 0; background: center / cover; }
+.sm-node.final .sm-disc { border-color: var(--yellow); outline: 4px solid var(--ink); }
+.sm-node.lock .sm-disc i { filter: grayscale(1) contrast(.8) brightness(1.15); opacity: .45; }
+.sm-node.lock .sm-disc { background: var(--paper); }
+.sm-lock { position: absolute; left: 50%; top: 50%; width: 38%; transform: translate(-50%, -50%); fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; }
+.sm-no { position: absolute; left: 50%; top: 0; transform: translate(-115%, -30%) rotate(-6deg); padding: 1px 6px; background: var(--yellow); border: 2.5px solid var(--ink); font: 400 13px/1.15 var(--dela); color: var(--ink); z-index: 1; }
+.sm-node.final .sm-no { background: var(--red); color: var(--white); }
+.sm-name { margin-top: 2px; padding: 2px 9px; background: var(--ink); color: var(--white); font: 400 clamp(11px, 1.6vh, 15px)/1.2 var(--dela); text-transform: uppercase; transform: rotate(-6deg); white-space: nowrap; }
+.sm-node.lock .sm-name { background: var(--paper); color: var(--muted); border: 2px solid var(--muted); }
+.sm-stars { display: flex; gap: 1px; }
+.sm-stars svg, .sm-goal svg, .rw-stars svg { width: 17px; height: 17px; fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.sm-stars svg.on, .sm-goal svg.on, .rw-stars svg.on { fill: var(--yellow); }
+.sm-node.lock .sm-stars { visibility: hidden; }
+.sm-node:hover .sm-disc { transform: translateY(-3px); box-shadow: 8px 9px 0 var(--ink); }
+.sm-node.sel .sm-disc { border-color: var(--red); box-shadow: 6px 6px 0 var(--red); transform: scale(1.06); }
+.sm-node.sel .sm-name { background: var(--red); color: var(--white); }
+.sm-node.sel::before { content: ""; position: absolute; right: calc(50% + var(--d) / 2 + 12px); top: calc(var(--d) / 2); transform: translateY(-50%); border: 13px solid transparent; border-left: 30px solid var(--red); border-right: 0; animation: wedge .35s var(--snap); }
+.sm-node.cur .sm-disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--yellow); animation: smPulse 1.4s ease-in-out infinite; }
+@keyframes smPulse { 50% { box-shadow: inset 0 0 0 9px var(--yellow); } }
+.sm-me { position: absolute; width: clamp(26px, 4.6vh, 44px); transform: translate(-50%, calc(-100% - 6.2vh)); z-index: 3; pointer-events: none; animation: smHop 1.1s ease-in-out infinite; filter: drop-shadow(3px 3px 0 var(--ink)); }
+@keyframes smHop { 50% { translate: 0 -10px; } }
+
+.sm-card { position: relative; z-index: 2; flex: none; width: min(400px, 32vw); align-self: center; max-height: 94vh; overflow-y: auto; background: var(--white); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); animation: panelIn .45s .08s var(--ease) both; }
+.sm-c-top { display: flex; justify-content: space-between; padding: 7px 14px; background: var(--ink); color: var(--yellow); font: 700 10px var(--jost); letter-spacing: .22em; text-transform: uppercase; }
+.sm-c-img { position: relative; height: clamp(90px, 17vh, 160px); background: center / cover; border-bottom: 4px solid var(--ink); }
+.sm-c-img b { position: absolute; left: 12px; bottom: -14px; padding: 4px 12px; background: var(--yellow); border: 3px solid var(--ink); font: 400 clamp(15px, 2.4vh, 21px)/1.1 var(--dela); text-transform: uppercase; transform: rotate(-4deg); }
+.sm-rival { display: flex; align-items: center; gap: 12px; padding: 22px 18px 0; }
+.sm-rival .bean { width: 40px; height: 50px; filter: drop-shadow(3px 3px 0 var(--ink)); }
+.sm-rival span { display: block; font: 700 9.5px var(--jost); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.sm-rival b { display: inline-block; font: 400 22px/1.1 var(--dela); text-transform: uppercase; transform: skewX(-9deg); }
+.sm-quote { position: relative; margin: 12px 18px 0; padding: 10px 14px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; font: 500 14px/1.35 var(--zen); font-style: italic; }
+.sm-quote::before { content: ""; position: absolute; left: 22px; top: -11px; border: 10px solid transparent; border-bottom: 10px solid var(--ink); border-top: 0; }
+.sm-facts { grid-template-columns: .8fr 1fr 1.2fr; }
+.sm-facts b { font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sm-goal { display: flex; flex-direction: column; gap: 4px; margin: 12px 18px 0; font: 600 12.5px var(--zen); }
+.sm-goal span { display: flex; align-items: center; gap: 8px; opacity: .6; }
+.sm-goal span.on { opacity: 1; }
+.sm-card .btn-stack { margin: 16px 18px 18px 64px; display: flex; flex-direction: column; gap: 8px; }
+.sm-card .mbtn { min-width: 0; width: 100%; }
+.sm-card .mbtn[disabled] { background: var(--hair); color: var(--muted); cursor: not-allowed; }
+.sm-card .mbtn[disabled]::before { display: none; }
+
+/* panel del menú */
+.sp-intro { margin: 12px 18px 0; font: 500 14px/1.45 var(--zen); }
+.sp-next { display: flex; align-items: center; gap: 14px; margin: 14px 18px 0; }
+.sp-next i { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: center / cover; }
+.sp-next span { display: block; font: 700 9.5px var(--jost); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.sp-next b { display: block; font: 400 19px/1.15 var(--dela); text-transform: uppercase; }
+.sp-next em { font: 600 13px var(--zen); font-style: normal; color: var(--red); }
+.sp-bar { height: 10px; margin: 14px 18px 0; border: 2.5px solid var(--ink); background: var(--paper); }
+.sp-bar i { display: block; height: 100%; background: var(--yellow); }
+
+/* fin de partido de la gira */
+.reward.story { flex-wrap: wrap; }
+.rw-stars { display: flex; gap: 4px; width: 100%; }
+.rw-stars svg { width: 34px; height: 34px; animation: starIn .45s var(--snap) both; }
+@keyframes starIn { from { transform: scale(0) rotate(-40deg); } }
+
+@media (max-width: 1100px) {
+  #story { flex-direction: column; overflow-y: auto; }
+  .sm-board { min-height: 70vh; flex: none; }
+  .sm-card { width: 100%; align-self: stretch; max-height: none; }
+}
+.sm-card .btn-stack .mbtn:nth-child(2) { width: calc(100% - 16px); }
+/* 8 secciones: escalera un poco más compacta para que quepa entera */
+#nav { top: 49vh; gap: .55vh; }
+.nav-item { padding: .95vh 26px 1.05vh 22px; }
+.nav-txt .lbl { font-size: clamp(18px, 2.75vh, 30px); }
+@media (max-height: 760px) { #nav { top: 47vh; } }
+.reward.story .rw-stars svg { animation: starIn .45s var(--snap) both; fill: var(--paper); }
+.reward.story .rw-stars svg.on { fill: var(--red); }

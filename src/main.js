@@ -19,6 +19,7 @@ import { createMenu, renderControls, CONTROLS, setPadHints, setThumbProvider, OU
 import { P as PR, sanitizeLook, boosts, padStats, matchReward, recordMatch, setNamed, isOwned, save as saveProgress, charLevel } from './progress.js';
 import { createWorkshop, coinHTML } from './workshop.js';
 import { createLobby } from './lobby.js';
+import { createStory, rivalLook, starsFor, recordStory, STORY, cleared as storyCleared, totalStars, nextStop as storyNext } from './story.js';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).get('debug');
@@ -75,6 +76,7 @@ addEventListener('resize', resize); resize();
 
 // ---------- Estado de presentación ----------
 let screen = 'menu';
+let storyRun = null;   // partido del modo historia en curso: { i, pts, goto }
 let menuPane = 'play';
 const posing = () => screen === 'menu' && menuPane === 'char';   // vestidor: demo en pausa, cámara cercana
 let shake = 0, hitstop = 0, slow = 0, time = 0;
@@ -179,6 +181,7 @@ function enterGame() {
   $('controls').classList.toggle('off', !+settings.showControls);
 }
 function startGame() {
+  if (storyRun) return startStory(storyRun.i);
   matchReal = settings.realism === 'real';
   enterGame(); show('netTag', false);
   roster = cpuRoster(settings.mode);
@@ -188,6 +191,7 @@ function startGame() {
   realAids = false; showRealTag(); if (matchReal) camZoom = 0;   // el realista arranca en 1ª persona y sin ayudas
 }
 function toMenu(keepRoom = false) {
+  const fromStory = storyRun; storyRun = null;
   const wasOnline = G.online;
   screen = 'menu'; setSfxEnabled(false); setAmbient(null);
   matchReal = false; G.control = settings.control;
@@ -196,7 +200,8 @@ function toMenu(keepRoom = false) {
   else if (wasOnline) online.endMatch();
   newMatch(true);
   roster = demoRoster(); buildViews();
-  menu.refresh();
+  menu.refresh(); refreshStoryPane();
+  if (fromStory) story.open(fromStory.goto ?? fromStory.i);
 }
 function setPause(on) {
   if (screen === 'menu' || (G.phase === 'over' && on)) return;
@@ -254,8 +259,55 @@ $('plStages').addEventListener('click', e => {
   renderStages();
 });
 const prelobbyOpen = () => !$('prelobby').classList.contains('hidden');
-function prelobbyGo() { show('prelobby', false); if (plFor === 'online') online.host(); else startGame(); }
+function prelobbyGo() { storyRun = null; show('prelobby', false); if (plFor === 'online') online.host(); else startGame(); }
 $('plGo').onclick = prelobbyGo;
+
+// ---------- Modo historia: La Gira Ponglímpica ----------
+const story = createStory({
+  onPlay: i => startStory(i),
+  onClose: () => { SFX.blip(); refreshStoryPane(); },
+  blip: () => { initAudio(); SFX.blip(); },
+  playerColor: () => settings.look.shirtColor || '#4da8ff',
+});
+function openStory(i) { initAudio(); SFX.select(); story.open(i); }
+function startStory(i) {
+  const s = STORY[i];
+  storyRun = { i, pts: [0, 0] };
+  matchReal = settings.realism === 'real';
+  enterGame(); show('netTag', false);
+  roster = [{ look: settings.look, ctrl: 'human' }, { look: rivalLook(s), ctrl: 'ai', cpu: true }];
+  arena.setStage(s.stage); setAmbient(arena.stage);
+  buildViews();
+  G.diff = s.diff;
+  newMatch(false, { mode: '1v1', bestOf: s.bestOf, target: s.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
+  G.diff = s.diff;
+  realAids = false; showRealTag(); if (matchReal) camZoom = 0;
+  setTimeout(() => { if (storyRun && storyRun.i === i) banner(s.rival, '«' + s.line + '»', s.color); }, 350);
+}
+// fin de un partido de la gira: estrellas, monedas y qué viene después
+function storyOver(won) {
+  const { i, pts } = storyRun, s = STORY[i];
+  const stars = starsFor(won, pts[0] - pts[1], G.games[1] > 0);
+  const res = recordStory(i, stars);
+  storyRun.goto = won && i + 1 < STORY.length ? i + 1 : undefined;
+  if (!won) storyRun.goto = i;
+  $('overKicker').textContent = `La Gira · Sede ${String(i + 1).padStart(2, '0')} · contra ${s.rival}`;
+  const st = [0, 1, 2].map(k => `<svg viewBox="0 0 24 24" class="${k < stars ? 'on' : ''}" style="animation-delay:${0.35 + k * 0.25}s"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`).join('');
+  const msg = !won ? 'Sin estrellas: inténtalo otra vez'
+    : res.champion ? '¡Campeón de la Gira Ponglímpica!'
+    : res.unlockedNext ? `Nueva sede: ${stageById(STORY[i + 1].stage).name}`
+    : res.newStars ? `+${res.newStars} estrella${res.newStars > 1 ? 's' : ''} nueva${res.newStars > 1 ? 's' : ''}` : 'Sede completada';
+  if (won && res.coins) setTimeout(() => SFX.coin(), 600);
+  return { coins: res.coins, goto: storyRun.goto, html: `<div class="rw-stars">${st}</div>${res.coins ? `<span class="rw-plus">+${res.coins}</span><svg><use href="#i-coin"/></svg>` : ''}<div><b>${msg}</b><span>${storyCleared()}/${STORY.length} sedes · ${totalStars()}/${STORY.length * 3} estrellas · tienes ${PR.coins + (won ? res.coins : 0)} Pongcoins</span></div>` };
+}
+function refreshStoryPane() {
+  const n = storyNext(), s = STORY[n], done = storyCleared();
+  $('navStory').textContent = done >= STORY.length ? `Completa · ${totalStars()}/${STORY.length * 3} ★` : `Sede ${n + 1}/${STORY.length} · ${totalStars()} ★`;
+  $('spNext').innerHTML = `<i style="background-image:url(assets/stages/${s.stage}.jpg)"></i><div><span>${done >= STORY.length ? 'Gira completada · revancha' : 'Próxima parada'}</span><b>${stageById(s.stage).name}</b><em>contra ${s.rival}</em></div>`;
+  $('spBar').style.width = (done / STORY.length * 100) + '%';
+}
+$('spOpen').onclick = () => openStory();
+refreshStoryPane();
 $('plBack').onclick = () => { show('prelobby', false); SFX.blip(); };
 $('plPads').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -406,6 +458,7 @@ const menu = createMenu({
   settings,
   onChange: applySettings,
   onPlay: () => openPrelobby('cpu'),
+  onStory: () => openStory(),
   blip: () => { initAudio(); SFX.blip(); },
   onLook: nameOnly => {
     applySettings(); if (!nameOnly) rebuildPlayer();
@@ -659,6 +712,7 @@ $('settingsClose').onclick = () => openSettings(false);
 applyAudioSettings();
 applyQuality();
 function again() {
+  if (storyRun && storyRun.goto !== undefined) return startStory(storyRun.goto);
   if (!G.online) return startGame();
   rematch.me = true; netSend({ t: 'rematch' });
   $('againBtn').classList.add('waiting');
@@ -887,6 +941,7 @@ onEvent((type, d) => {
   if (type === 'point') {
     if (!G.demo) camPoint = 1;   // leve acercamiento al cerrar el punto
     referee.onPoint(d.winner, G.rally);
+    if (storyRun) storyRun.pts[d.winner]++;
     if (G.online && d.auth) netSend({ t: 'pt', w: d.winner, reason: d.reason, score: d.score, games: d.games });
     refreshHUD(); bump('s' + d.winner);
     const w = G.chars[d.winner === 0 ? 0 : 1];
@@ -915,11 +970,14 @@ onEvent((type, d) => {
       `<div><b>${G.stats.smash[0]}</b><span>Smashes</span></div>` +
       `<div><b>${G.stats.aces[0]}</b><span>Aces</span></div>`;
     // Pongcoins: solo para el ganador
-    const reward = won ? matchReward({ online: G.online, diff: G.diff, target: G.target, bestOf: G.bestOf }) : 0;
+    const sr = storyRun ? storyOver(won) : null;
+    const reward = sr ? sr.coins : won ? matchReward({ online: G.online, diff: G.diff, target: G.target, bestOf: G.bestOf }) : 0;
     recordMatch(won, reward); refreshCoins();
+    $('againBtn').querySelector('span').textContent = sr ? (G.winner === 0 && sr.goto !== undefined ? 'Siguiente' : 'Reintentar') : 'Revancha';
+    $('menuBtn').querySelector('span').textContent = sr ? 'Mapa' : 'Menú principal';
     const rw = $('overReward'); rw.classList.remove('hidden');
-    rw.className = 'reward ' + (won ? 'won' : 'lost');
-    rw.innerHTML = won
+    rw.className = 'reward ' + (won ? 'won' : 'lost') + (sr ? ' story' : '');
+    rw.innerHTML = sr ? sr.html : won
       ? `<span class="rw-plus">+${reward}</span><svg><use href="#i-coin"/></svg><div><b>Pongcoins</b><span>Total: ${PR.coins} · gástalas en el vestidor y el Taller</span></div>`
       : `<svg><use href="#i-coin"/></svg><div><b>Sin Pongcoins esta vez</b><span>Solo gana monedas quien gana el partido · tienes ${PR.coins}</span></div>`;
     if (won) setTimeout(() => SFX.coin(), 600);
@@ -1012,6 +1070,7 @@ addEventListener('keydown', e => {
     const tag = $('camTag'); tag.textContent = 'Ayudas visuales: ' + (aidsOn() ? 'sí' : 'no'); tag.classList.add('on'); camTagTimer = 1.4;
     SFX.blip(); return;
   }
+  if (story.isOpen()) { story.key(e.code); return; }
   if (prelobbyOpen()) {
     if (e.code === 'Enter') prelobbyGo(); else if (e.code === 'Escape') show('prelobby', false);
     return;
@@ -1068,6 +1127,7 @@ function uiLayer() {
   if (profileOpen) return $('profile');
   if (settingsOpen) return $('settings');
   if (prelobbyOpen()) return $('prelobby');
+  if (story.isOpen()) return $('story');
   if (screen === 'pause') return $('pause');
   if (!$('over').classList.contains('hidden')) return $('over');
   if (screen === 'menu') return $('menu');
@@ -1136,6 +1196,7 @@ function padUI(dt) {
   }
   if (pad.down(BTN.START)) {
     if (layer === $('prelobby')) prelobbyGo();
+    else if (layer === $('story')) story.key('Enter');
     else if (layer === $('pause')) setPause(false);
     else if (layer === $('over')) again();
     else if (layer === $('menu')) { if (menuPane === 'online' && online.S.active) online.start(); else menu.key('Enter'); }
