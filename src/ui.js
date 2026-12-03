@@ -301,25 +301,31 @@ export function createMenu({ settings, onChange, onPlay, blip, onLook, onPane, o
 
   function setStyle(v) { if (settings.control === v) return; settings.control = v; onChange(); refresh(); renderHelp(v); blip(); }
 
-  // intención de ratón: si el puntero viaja hacia el panel (derecha), cruzar otro
-  // botón no cambia de sección; solo cambia si se detiene encima un instante
+  // intención de ratón (predictiva): yendo hacia la derecha (hacia el panel) los
+  // botones que se cruzan no reaccionan, salvo que el ratón se pare encima; yendo
+  // arriba o abajo, el botón entero es sensible al instante.
   let mx = 0, my = 0, vx = 0, vy = 0, mt = 0, hoverT = 0;
   addEventListener('mousemove', e => {
-    const now = performance.now(), dt = Math.max(8, now - mt);
-    vx = vx * 0.5 + (e.clientX - mx) / dt * 0.5; vy = vy * 0.5 + (e.clientY - my) / dt * 0.5;
+    const now = performance.now(), dt = Math.max(6, now - mt), k = now - mt > 120 ? 1 : 0.55;
+    vx += ((e.clientX - mx) / dt - vx) * k; vy += ((e.clientY - my) / dt - vy) * k;
     mx = e.clientX; my = e.clientY; mt = now;
-  }, { passive: true });
+  }, { passive: true, capture: true });
+  const goingRight = () => performance.now() - mt < 90 && vx > 0.1 && Math.abs(vy) < vx * 0.9;
   items.forEach((el, j) => {
-    const towardPanel = () => vx > 0.25 && vx > Math.abs(vy) * 0.5 && performance.now() - mt < 60;
-    const tryHover = () => {
+    const hover = () => {
+      if (j === sel) { el.classList.remove('aim'); return; }
       clearTimeout(hoverT);
-      if (!towardPanel()) { select(j); return; }
-      hoverT = setTimeout(() => { if (el.matches(':hover')) tryHover(); }, 90);
+      if (goingRight()) {
+        el.classList.add('aim');                         // de paso: ni se ilumina ni cambia
+        hoverT = setTimeout(() => { if (el.matches(':hover')) { el.classList.remove('aim'); select(j); } }, 130);
+        return;
+      }
+      el.classList.remove('aim'); select(j);
     };
-    el.addEventListener('mouseenter', tryHover);
-    el.addEventListener('mousemove', () => { if (j !== sel && !towardPanel()) { clearTimeout(hoverT); select(j); } });
-    el.addEventListener('mouseleave', () => clearTimeout(hoverT));
-    el.addEventListener('click', () => { if (NAV[j] === 'play') onPlay(); else select(j); });
+    el.addEventListener('mouseenter', hover);
+    el.addEventListener('mousemove', hover);
+    el.addEventListener('mouseleave', () => { clearTimeout(hoverT); el.classList.remove('aim'); });
+    el.addEventListener('click', () => { el.classList.remove('aim'); if (NAV[j] === 'play') onPlay(); else select(j); });
   });
   document.querySelectorAll('.sel').forEach(s => s.addEventListener('click', e => {
     const b = e.target.closest('.arr'); if (b) cycle(s.dataset.k, +b.dataset.d);

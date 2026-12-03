@@ -815,8 +815,8 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 .turn-mark.next path { fill: var(--paper); stroke: var(--team1, var(--yellow)); stroke-width: 5; paint-order: stroke; filter: drop-shadow(0 0 0 var(--ink)); }
 .turn-mark.next span { background: transparent; color: var(--ink); text-shadow: 0 0 4px var(--paper), 0 0 8px var(--paper); }
 
-/* menú: menos inclinación (−10°) y zona sensible recortada por la derecha,
-   para poder ir al panel en diagonal sin «pisar» los botones de abajo */
+/* menú: menos inclinación (−10°). La zona sensible la decide ui.js según hacia dónde
+   va el ratón; un botón «de paso» (.aim) no se ilumina */
 #nav { transform: rotate(-10deg); }
-.nav-item { pointer-events: none; }
-.nav-item::after { content: ""; position: absolute; left: -6px; right: 32%; top: -.4vh; bottom: -.4vh; pointer-events: auto; }
+.nav-item.aim:not(.active) { background: var(--white); translate: 0 0; }
+.nav-item.aim:not(.active) .sub { display: none; }
