@@ -9,7 +9,8 @@
 import * as C from './config.js';
 import * as P from './physics.js';
 
-const { TABLE_H, HALF_L, STEP } = C;
+const { TABLE_H, STEP } = C;
+let HALF_L = C.HALF_L;   // se actualiza en cada partido (la mesa de dobles es un poco más grande)
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rand = (a, b) => a + Math.random() * (b - a);
 const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -59,6 +60,7 @@ export function newMatch(demo, opts = {}) {
   G.real = !demo && !!opts.real;
   P.setPhysics(G.real ? 'real' : 'arcade');
   G.mode = opts.mode || '1v1';
+  C.setTableScale(G.mode === '2v2' ? C.TABLE_2V2 : 1); HALF_L = C.HALF_L;
   G.pendingAward = null;
   G.score = [0, 0]; G.games = [0, 0]; G.gameNo = 1; G.winner = -1; G.gameEnd = false;
   const n = G.mode === '2v2' ? 4 : 2;

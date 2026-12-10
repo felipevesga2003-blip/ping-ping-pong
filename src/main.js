@@ -861,7 +861,7 @@ function updateBubbles(dt) {
 const COLS = [C.PALETTE.player, C.PALETTE.cpu];
 let tutorialHits = 0;
 onEvent((type, d) => {
-  if (type === 'match') { fx.clearTrail(); refreshHUD(); tutorialHits = 0; return; }
+  if (type === 'match') { table.scale.set(C.TABLE_SCALE, 1, C.TABLE_SCALE); fx.clearTrail(); refreshHUD(); tutorialHits = 0; return; }
   if (type === 'streak') {
     if (G.demo) return;
     const p = POWERS[d.id], mine = d.team === 0;

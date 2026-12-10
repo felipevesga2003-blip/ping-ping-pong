@@ -2,8 +2,16 @@
 //  Configuración global — medidas reales de mesa (metros)
 // =============================================================
 export const TABLE_H = 0.76;      // altura de la superficie
-export const HALF_L = 1.37;       // mitad del largo (2.74 m)
-export const HALF_W = 0.7625;     // mitad del ancho (1.525 m)
+export let HALF_L = 1.37;         // mitad del largo (2.74 m)
+export let HALF_W = 0.7625;       // mitad del ancho (1.525 m)
+// En dobles la mesa crece un 6 % (2,90 × 1,62 m): casi no se nota, pero cuatro jugadores respiran mejor.
+// Todos los módulos leen HALF_L / HALF_W en vivo, así que basta con cambiarlas antes de cada partido.
+export const TABLE_2V2 = 1.06;
+export let TABLE_SCALE = 1;
+export function setTableScale(s) {
+  TABLE_SCALE = s; HALF_L = 1.37 * s; HALF_W = 0.7625 * s;
+  ZONE_Z[0] = HALF_L + 0.15; ZONE_Z[1] = HALF_L + 1.5;
+}
 export const NET_H = 0.1525;      // altura de la red
 export const R = 0.03;            // radio de bola (agrandado para legibilidad)
 
