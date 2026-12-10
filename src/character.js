@@ -1263,14 +1263,19 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       armPivot.rotation.y = st.armY; armPivot.rotation.z = st.armZ;
       // si la animación mete la pala en la mesa (jugador muy pegado), el brazo sube lo justo
       const padLow = () => { root.updateMatrixWorld(true); paddle.getWorldPosition(tmp); return Math.abs(tmp.z) < HALF_L + 0.08 && Math.abs(tmp.x) < HALF_W + 0.1 ? TABLE_H + 0.12 - tmp.y : -1; };
-      let low = padLow();
+      // se calcula aparte (st.lift) para no pelear con la animación: sube rápido y baja suave, sin temblar
+      const base = armPivot.rotation.z;
+      let need = 0, low = padLow();
       if (low > 0) {
-        const z0 = armPivot.rotation.z;
-        armPivot.rotation.z = z0 - 0.15; const dirUp = padLow() < low ? -1 : 1;
-        armPivot.rotation.z = z0;
-        for (let i = 0; i < 10 && low > 0; i++) { armPivot.rotation.z += dirUp * 0.12; low = padLow(); }
-        st.armZ = armPivot.rotation.z;
+        if (!st.liftDir || st.lift < 0.01) { armPivot.rotation.z = base - 0.1; st.liftDir = padLow() < low ? -1 : 1; }
+        let lo = 0, hi = 0;
+        for (let k = 1; k <= 12; k++) { hi = k * 0.12; armPivot.rotation.z = base + st.liftDir * hi; if (padLow() <= 0) break; lo = hi; }
+        for (let k = 0; k < 4; k++) { const mid = (lo + hi) / 2; armPivot.rotation.z = base + st.liftDir * mid; if (padLow() <= 0) hi = mid; else lo = mid; }
+        need = hi;
       }
+      st.lift = st.lift || 0;
+      st.lift = need > st.lift ? st.lift + (need - st.lift) * Math.min(1, dt * 30) : Math.max(need, st.lift - dt * 1.5);
+      armPivot.rotation.z = base + (st.liftDir || 1) * st.lift;
     }
     if (c.fx) powerFx(c.fx, dt, t);
     // brazo libre: balanceo, puño arriba al celebrar, caído si está triste, gestos de emote

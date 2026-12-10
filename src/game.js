@@ -447,8 +447,10 @@ function remoteUpdate(c, dt) {
 // ---------------- Movimiento ----------------
 function clampZone(c) {
   c.x = clamp(c.x, -C.ZONE_X, C.ZONE_X);
-  const az = clamp(c.z * c.sign, G.real ? HALF_L + 0.06 : C.ZONE_Z[0], C.ZONE_Z[1]);
+  const raw = c.z * c.sign, az = clamp(raw, G.real ? HALF_L + 0.06 : C.ZONE_Z[0], C.ZONE_Z[1]);
   c.z = az * c.sign;
+  if (az !== raw && (c.vz * c.sign) * (raw - az) > 0) c.vz = 0;   // contra el límite: sin velocidad hacia él (si no, se inclina y tiembla)
+  if (Math.abs(c.x) >= C.ZONE_X && c.vx * c.x > 0) c.vx = 0;
 }
 function steer(c, dvx, dvz, dt, accel = 14) {
   if (c.fx && c.fx.frozen) { dvx *= 0.3; dvz *= 0.3; accel *= 0.4; }   // congelado: casi no se mueve
@@ -473,6 +475,13 @@ function stepAside(c, sp, dt) {
 // La pala nunca se mete en la mesa: si su plano está encima del tablero, se queda por encima
 const PADDLE_CLEAR = 0.13;
 const overTable = h => Math.abs(h.z) < HALF_L + 0.06 && Math.abs(h.x) < C.HALF_W + 0.1 && h.y < TABLE_H + PADDLE_CLEAR;
+// suelo continuo para la pala: encima del tablero, a la altura de seguridad; cerca del borde baja poco a poco
+// (antes era un tope de golpe que, con el jugador pegado a la mesa, se activaba y desactivaba y la mano temblaba)
+function tableFloor(x, z, low) {
+  const m = Math.min(HALF_L + 0.06 - Math.abs(z), C.HALF_W + 0.1 - Math.abs(x));
+  const u = clamp((m + 0.14) / 0.16, 0, 1), t = u * u * (3 - 2 * u);
+  return low + (TABLE_H + PADDLE_CLEAR - low) * t;
+}
 
 // Mano libre: la pala persigue al ratón con un alcance máximo desde el hombro
 function updateHand(c, dt) {
@@ -484,11 +493,11 @@ function updateHand(c, dt) {
   const L = Math.hypot(dx, dy);
   const reach = C.FREE_REACH * c.boost.reach;
   if (L > reach) { dx *= reach / L; dy *= reach / L; }
-  const tx = sx + dx, ty = Math.max(TABLE_H - 0.3, sy + dy);
+  const tx = sx + dx, ty = Math.max(tableFloor(tx, h.z, TABLE_H - 0.3), sy + dy);
   const ox = h.x, oy = h.y;
   const k = 1 - Math.exp(-30 * dt);
   h.x += (tx - h.x) * k; h.y += (ty - h.y) * k;
-  if (overTable(h)) h.y = TABLE_H + PADDLE_CLEAR;
+  const fl = tableFloor(h.x, h.z, -9); if (h.y < fl) h.y += (fl - h.y) * Math.min(1, dt * 40);
   const ivx = (h.x - ox) / dt, ivy = (h.y - oy) / dt;
   const s = 1 - Math.exp(-25 * dt);
   h.vx += (ivx - h.vx) * s; h.vy += (ivy - h.vy) * s;
@@ -691,14 +700,14 @@ function updateHandReal(c, dt) {
   let dx = h.tx - sx, dy = h.ty - sy;
   const L = Math.hypot(dx, dy), reach = C.REAL.REACH * c.boost.reach;
   if (L > reach) { dx *= reach / L; dy *= reach / L; }
-  const tx = sx + dx, ty = Math.max(TABLE_H - 0.25, sy + dy);
+  const tx = sx + dx, ty = Math.max(tableFloor(tx, h.z, TABLE_H - 0.25), sy + dy);
   const K = 560, Z = 0.82;   // brazo ágil pero con algo de inercia
   const ax = K * (tx - h.x) - 2 * Z * Math.sqrt(K) * h.vx, ay = K * (ty - h.y) - 2 * Z * Math.sqrt(K) * h.vy;
   h.vx += ax * dt; h.vy += ay * dt;
   const sp = Math.hypot(h.vx, h.vy); if (sp > 12) { h.vx *= 12 / sp; h.vy *= 12 / sp; }
   h.x += h.vx * dt; h.y += h.vy * dt;
   h.vz += (K * (tzd - h.z) - 2 * Z * Math.sqrt(K) * h.vz) * dt; h.z += h.vz * dt;
-  if (overTable(h)) { h.y = TABLE_H + PADDLE_CLEAR; if (h.vy < 0) h.vy = 0; }
+  const fl = tableFloor(h.x, h.z, -9); if (h.y < fl) { h.y += (fl - h.y) * Math.min(1, dt * 40); if (h.vy < 0) h.vy *= 0.5; }
   h.stretch = Math.min(1, L / reach);
   h.roll += (h.rollTarget - h.roll) * Math.min(1, dt * 9);          // la muñeca gira rápido pero no de golpe
   h.pitchT = clamp(h.vy * 0.13, -0.75, 0.75);
