@@ -469,7 +469,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
   frown.position.set(0, yMouth - 0.025, zMouth);
   const open = new THREE.Group(); open.position.set(0, yMouth, zMouth - 0.006);
   const openIn = mesh(own(new THREE.SphereGeometry(0.055, 18, 12)), mouthMat, false); openIn.scale.set(1.15, 0.85, 0.35); open.add(openIn);
-  const tongue = mesh(own(new THREE.SphereGeometry(0.03, 12, 8)), toon(0xff6b8b), false); tongue.scale.set(1.2, 0.6, 0.4); tongue.position.set(0, -0.026, 0.01); open.add(tongue);
+  const tongue = mesh(own(new THREE.SphereGeometry(0.03, 24, 16)), toon(0xff6b8b), false); tongue.scale.set(1.2, 0.6, 0.4); tongue.position.set(0, -0.026, 0.01); open.add(tongue);
   torso.add(smile, frown, open);
   // lágrimas (emote de llorar)
   const tears = [];
@@ -479,7 +479,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
   const face = look.face || 'none';
   if (face === 'mustache' || face === 'beard') {
     for (const sx of [-1, 1]) {
-      const m = mesh(own(new THREE.SphereGeometry(0.05, 14, 10)), toon(hairHex), false);
+      const m = mesh(own(new THREE.SphereGeometry(0.05, 28, 20)), toon(hairHex), false);
       m.scale.set(1.25, 0.5, 0.55); m.position.set(sx * 0.048, yMouth + 0.05, zMouth + 0.012); m.rotation.z = sx * 0.25; torso.add(m);
     }
   }
@@ -505,7 +505,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
     const m = mesh(own(new THREE.SphereGeometry(R * 0.55, 20, 12)), toon(0xbfe6ff), false); m.scale.set(1.15, 0.62, 0.35); m.position.set(0, yMouth + 0.01, zMouth - 0.03); torso.add(m);
     for (const sx of [-1, 1]) { const s = box(0.012, 0.012, R * 0.9, 0xeaf6ff, 0, false); s.position.set(sx * R * 0.82, yMouth + 0.03, 0); torso.add(s); }
   }
-  if (face === 'goatee') { const g = mesh(own(new THREE.ConeGeometry(0.045, 0.1, 10)), toon(hairHex), false); g.rotation.x = Math.PI; g.position.set(0, yMouth - 0.07, zMouth + 0.0); torso.add(g); }
+  if (face === 'goatee') { const g = mesh(own(new THREE.ConeGeometry(0.045, 0.1, 20)), toon(hairHex), false); g.rotation.x = Math.PI; g.position.set(0, yMouth - 0.07, zMouth + 0.0); torso.add(g); }
 
   // ---- Gafas ----
   const glasses = look.glasses || 'none';
@@ -684,7 +684,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       const i = capsule(0.022, 0.18, 0xff9fb6, 0, false); i.position.set(0, 0.15, 0.022); i.scale.z = 0.4; g.add(i);
     } else if (ears === 'elf') {
       g.position.set(sx * zAt(0.7, 0) * 0.98, H * 0.7, -0.02); g.rotation.z = -sx * Math.PI / 2.4;
-      const o = mesh(own(new THREE.ConeGeometry(0.05, 0.2, 10)), toon(skinHex)); o.position.y = 0.08; o.scale.z = 0.5; g.add(o);
+      const o = mesh(own(new THREE.ConeGeometry(0.05, 0.2, 20)), toon(skinHex)); o.position.y = 0.08; o.scale.z = 0.5; g.add(o);
     } else if (ears === 'mouse') {
       g.position.set(sx * xEar * 1.15, yEar + 0.1, -0.03);
       const o = cyl(0.14, 0.14, 0.035, ears === 'mouse' && skinHex === 0x2b2b33 ? 0x1c1c24 : skinHex, 0.014); o.rotation.x = Math.PI / 2; g.add(o);
@@ -754,7 +754,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       const rg = cyl(hatR * 0.7, hatR * 0.66, 0.1, 0xffc93c, 0.012); rg.position.y = 0.05; g.add(rg);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        const spike = mesh(own(new THREE.ConeGeometry(0.035, 0.09, 8)), toon(0xffc93c));
+        const spike = mesh(own(new THREE.ConeGeometry(0.035, 0.09, 20)), toon(0xffc93c));
         spike.position.set(Math.sin(a) * hatR * 0.68, 0.14, Math.cos(a) * hatR * 0.68); g.add(spike);
         const gem = sphere(0.018, i % 2 ? 0xff5a6e : 0x3b9bff, 0, false); gem.position.set(Math.sin(a) * hatR * 0.72, 0.05, Math.cos(a) * hatR * 0.72); g.add(gem);
       }
@@ -826,9 +826,9 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       const spikes = [[0, 0.32, 0, 0], [0.12, 0.27, -0.05, 0.45], [-0.12, 0.27, -0.05, -0.45], [0.2, 0.18, -0.02, 0.9], [-0.2, 0.18, -0.02, -0.9],
         [0.08, 0.24, -0.15, 0.3], [-0.08, 0.24, -0.15, -0.3], [0.17, 0.08, 0.06, 1.2], [-0.17, 0.08, 0.06, -1.2], [0, 0.2, 0.1, 0.05]];
       for (const [x, y, z, rz] of spikes) {
-        const s = mesh(own(new THREE.ConeGeometry(0.07, 0.24, 7)), toon(hairHex));
+        const s = mesh(own(new THREE.ConeGeometry(0.07, 0.24, 20)), toon(hairHex));
         s.position.set(x * R / 0.31, y + top * 0.35 - 0.12, z); s.rotation.set(z * -2, 0, -rz); hat.add(s);
-        const so = new THREE.Mesh(own(new THREE.ConeGeometry(0.085, 0.27, 7)), outlineMat); so.position.copy(s.position); so.rotation.copy(s.rotation); so.position.y -= 0.01; hat.add(so);
+        const so = new THREE.Mesh(own(new THREE.ConeGeometry(0.085, 0.27, 20)), outlineMat); so.position.copy(s.position); so.rotation.copy(s.rotation); so.position.y -= 0.01; hat.add(so);
       }
       for (const sx of [-1, 0.4, 1]) { const f = mesh(own(new THREE.ConeGeometry(0.04, 0.12, 6)), toon(hairHex), false); f.position.set(sx * 0.07, -0.02, hatR * 0.9); f.rotation.set(1.9, 0, sx * 0.5); hat.add(f); }
       break;
@@ -846,7 +846,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       glass.position.set(0, H * 0.74 - hatY + 0.02, 0.02); hat.add(glass);
       const edge = new THREE.Mesh(glass.geometry, own(new THREE.MeshBasicMaterial({ color: 0x9fdcff, side: THREE.BackSide, transparent: true, opacity: 0.75, depthWrite: false })));
       edge.scale.setScalar(1.045); glass.add(edge);
-      const shine = mesh(own(new THREE.SphereGeometry(glassR * 0.18, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })), false);
+      const shine = mesh(own(new THREE.SphereGeometry(glassR * 0.18, 24, 16)), own(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })), false);
       shine.scale.set(1, 0.5, 0.3); shine.position.set(-glassR * 0.45, H * 0.74 - hatY + glassR * 0.5, glassR * 0.62); hat.add(shine);
       const rim = mesh(own(new THREE.TorusGeometry(glassR * 0.98, 0.03, 8, 40)), toon(0x7b4bd1), false); rim.rotation.x = Math.PI / 2; rim.position.y = H * 0.74 - hatY - glassR * 0.55; rim.scale.set(1, 1, 0.9); hat.add(rim);
       break;
@@ -915,7 +915,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       const band = mesh(own(new THREE.TorusGeometry(hatR, 0.012, 6, 36)), toon(0x3d7a33), false); band.rotation.x = Math.PI / 2; band.position.y = -0.02; hat.add(band);
       for (const side of [-1, 1]) for (let k = 0; k < 8; k++) for (const row of [0, 1]) {
         const a = side * (0.25 + k * 0.32) + Math.PI;            // de atrás (lazo) hacia la frente
-        const leaf = mesh(own(new THREE.SphereGeometry(0.045, 8, 6)), toon(row ? 0x6fb84a : 0x4f9a38), false);
+        const leaf = mesh(own(new THREE.SphereGeometry(0.045, 20, 12)), toon(row ? 0x6fb84a : 0x4f9a38), false);
         leaf.scale.set(0.5, 0.32, 1.25);
         leaf.position.set(Math.sin(a) * (hatR + 0.01), -0.02 + (row ? 0.035 : -0.005), Math.cos(a) * (hatR + 0.01));
         leaf.rotation.set(row ? -0.5 : 0.4, a + side * 0.5, side * 0.3); hat.add(leaf);
@@ -1126,7 +1126,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
     pv.flames = [];
     for (let i = 0; i < 14; i++) {
       const a = (i / 7) * Math.PI * 2 + (i >= 7 ? 0.45 : 0), hi = i >= 7;
-      const fl = add(new THREE.Mesh(new THREE.ConeGeometry(hi ? 0.06 : 0.1, hi ? 0.32 : 0.55, 8), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffd23f : 0xff5a1f, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })));
+      const fl = add(new THREE.Mesh(new THREE.ConeGeometry(hi ? 0.06 : 0.1, hi ? 0.32 : 0.55, 20), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffd23f : 0xff5a1f, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })));
       fl.position.set(Math.sin(a) * (R + (hi ? 0.02 : 0.08)), hi ? H * 0.45 : 0.27, Math.cos(a) * (R + (hi ? 0.02 : 0.08))); pv.fire.add(fl); pv.flames.push({ fl, a, hi, y0: fl.position.y, ph: Math.random() * 6 });
     }
     // aro dorado del imán alrededor de la pala

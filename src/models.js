@@ -75,23 +75,27 @@ export function createTable() {
   skirt.position.y = TABLE_H - 0.09; g.add(skirt);
 
   const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const line = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.002, d), lineMat); m.position.set(x, TABLE_H + 0.001, z); g.add(m); };
+  const line = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.002, d), lineMat); m.position.set(x, TABLE_H + 0.0025, z); g.add(m); };
   line(0.022, HALF_L * 2, -HALF_W + 0.011, 0); line(0.022, HALF_L * 2, HALF_W - 0.011, 0);
   line(HALF_W * 2, 0.022, 0, HALF_L - 0.011); line(HALF_W * 2, 0.022, 0, -HALF_L + 0.011);
   line(0.007, HALF_L * 2, 0, 0);
 
   const legH = TABLE_H - 0.13;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const leg = box(0.07, legH, 0.07, PALETTE.legs, 0.012);
-    leg.position.set(sx * 0.62, legH / 2, sz * 1.05); g.add(leg);
-    const wheel = sphere(0.045, 0x1a2140, 0.01); wheel.position.set(sx * 0.62, 0.045, sz * 1.05); g.add(wheel);
+    const leg = cyl(0.034, 0.034, legH - 0.07, PALETTE.legs, 0.01);
+    leg.position.set(sx * 0.62, 0.07 + (legH - 0.07) / 2, sz * 1.05); g.add(leg);
+    // rueda giratoria: horquilla + rueda de goma de canto
+    const fork = box(0.05, 0.035, 0.06, PALETTE.legs, 0.006); fork.position.set(sx * 0.62, 0.078, sz * 1.05); g.add(fork);
+    const wheel = cyl(0.038, 0.038, 0.03, 0x1a2140, 0.008); wheel.rotation.z = Math.PI / 2; wheel.position.set(sx * 0.62, 0.038, sz * 1.05); g.add(wheel);
   }
   for (const sx of [-1, 1]) { const bar = box(0.05, 0.05, 2.1, PALETTE.legs, 0.01); bar.position.set(sx * 0.62, 0.3, 0); g.add(bar); }
 
   // Red
   for (const sx of [-1, 1]) {
-    const post = box(0.03, NET_H + 0.04, 0.04, PALETTE.legs, 0.01);
-    post.position.set(sx * (HALF_W + 0.08), TABLE_H + (NET_H + 0.04) / 2, 0); g.add(post);
+    const post = cyl(0.014, 0.014, NET_H + 0.03, PALETTE.legs, 0.008);
+    post.position.set(sx * (HALF_W + 0.08), TABLE_H + (NET_H + 0.03) / 2, 0); g.add(post);
+    // pinza que agarra el canto de la mesa
+    const clamp = box(0.1, 0.05, 0.05, PALETTE.legs, 0.008); clamp.position.set(sx * (HALF_W + 0.035), TABLE_H - 0.02, 0); g.add(clamp);
   }
   const nc = document.createElement('canvas'); nc.width = 256; nc.height = 32;
   const nx = nc.getContext('2d');

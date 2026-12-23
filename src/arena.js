@@ -79,10 +79,10 @@ export function createArena(scene, lights) {
     for (let t = 0; t < TIERS; t++) {
       for (let r = 0; r < ROWS; r++) {
         if (Math.random() < 0.1) continue;
-        const z = Z0 + (r + 0.5) * ((Z1 - Z0) / ROWS) + (Math.random() - 0.5) * 0.18;
+        const z = Z0 + (r + 0.5) * ((Z1 - Z0) / ROWS) + (Math.random() - 0.5) * 0.1;
         fans.push({
           side, x: sx * (3.55 + t * 0.95 + (Math.random() - 0.5) * 0.1), y: 0.38 * (t + 1), z,
-          s: 0.85 + Math.random() * 0.3, skin: new THREE.Color(SKINS[Math.floor(Math.random() * SKINS.length)]),
+          s: 0.88 + Math.random() * 0.2, skin: new THREE.Color(SKINS[Math.floor(Math.random() * SKINS.length)]),
           phase: Math.random() * 6.28, speed: 1.2 + Math.random() * 1.4, hype: 0, mood: 0,
           cap: Math.random() < 0.4, flag: Math.random() < 0.3, rot: side === 0 ? Math.PI / 2 : -Math.PI / 2,
           roll: { head: Math.random(), eyes: Math.random(), neck: Math.random(), waist: Math.random(), hand: Math.random() },
@@ -96,8 +96,8 @@ export function createArena(scene, lights) {
   const bodies = inst(bodyG, new THREE.MeshToonMaterial({ gradientMap: toon(0xffffff).gradientMap }));
   const outlines = inst(new THREE.CapsuleGeometry(0.218, 0.22, 8, 16), outlineMat);
   const shirts = inst(new THREE.CylinderGeometry(0.212, 0.212, 0.2, 20, 1, true), new THREE.MeshToonMaterial({ gradientMap: toon(0xffffff).gradientMap, side: THREE.DoubleSide }));
-  const whites = inst(new THREE.SphereGeometry(0.055, 12, 8), toon(0xffffff), N * 2);
-  const pupils = inst(new THREE.SphereGeometry(0.028, 10, 6), toon(0x24120f), N * 2);
+  const whites = inst(new THREE.SphereGeometry(0.055, 24, 16), toon(0xffffff), N * 2);
+  const pupils = inst(new THREE.SphereGeometry(0.028, 20, 12), toon(0x24120f), N * 2);
   const capsG = inst(new THREE.SphereGeometry(0.21, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshToonMaterial({ gradientMap: toon(0xffffff).gradientMap }));
   const sticks = inst(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 6), toon(0x9c6b43));
   const flags = inst(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshToonMaterial({ gradientMap: toon(0xffffff).gradientMap, side: THREE.DoubleSide }));

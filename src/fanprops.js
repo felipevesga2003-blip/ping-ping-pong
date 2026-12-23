@@ -96,8 +96,8 @@ const DEFS = {
   foamhand: { slot: 'hand', parts: () => [
     part(g.cyl(0.009, 0.009, 0.3, 5), WOOD, M4(0, 0.02, 0)),
     part(g.box(0.13, 0.13, 0.05), 'team', M4(0, 0.22, 0)),                             // palma
-    part(new THREE.CapsuleGeometry(0.026, 0.12, 4, 8), 'team', M4(0.02, 0.38, 0)),     // índice levantado
-    part(new THREE.CapsuleGeometry(0.022, 0.05, 4, 8), 'team', M4(-0.085, 0.25, 0, 0, 0, 0.9)),   // pulgar
+    part(new THREE.CapsuleGeometry(0.026, 0.12, 6, 16), 'team', M4(0.02, 0.38, 0)),     // índice levantado
+    part(new THREE.CapsuleGeometry(0.022, 0.05, 6, 16), 'team', M4(-0.085, 0.25, 0, 0, 0, 0.9)),   // pulgar
     part(g.box(0.1, 0.02, 0.052), WHITE, M4(0, 0.17, 0)),                              // franja
   ] },
   balloon: { slot: 'hand', parts: () => [part(g.cyl(0.004, 0.004, 0.5, 4), WHITE, M4(0, 0.22, 0)), part(g.ball(0.11, 14, 10), 'team', M4(0, 0.56, 0, 0, 0, 0, 1, 1.22, 1)), part(g.cone(0.02, 0.035, 6), 'team', M4(0, 0.43, 0, PI)), part(g.ball(0.025), WHITE, M4(-0.04, 0.62, 0.07))] },

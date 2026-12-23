@@ -34,7 +34,7 @@ export function createFX(scene) {
   const trailN = 14;
   const trailMat = [];
   const trail = [];
-  const tg = new THREE.SphereGeometry(R, 12, 8);
+  const tg = new THREE.SphereGeometry(R, 24, 16);
   for (let i = 0; i < trailN; i++) {
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
     const s = new THREE.Mesh(tg, m); scene.add(s); trail.push(s); trailMat.push(m);
@@ -138,7 +138,7 @@ export function createFX(scene) {
   const ringB = new THREE.Mesh(new THREE.TorusGeometry(R * 3.1, R * 0.09, 6, 40, Math.PI * 1.3), auraMat());
   aura.add(ringA, ringB);
   const sparks = [];
-  const sg = new THREE.SphereGeometry(R * 0.28, 8, 6);
+  const sg = new THREE.SphereGeometry(R * 0.28, 20, 12);
   for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(sg, auraMat(true)); aura.add(m); sparks.push(m); }
   const ghost = new THREE.Mesh(new THREE.SphereGeometry(R * 1.55, 16, 12), auraMat());
   aura.add(ghost);

@@ -251,7 +251,7 @@ export function createReferee(scene, { onBubble, onSound }) {
       const clip = new THREE.Group(); const brd = box(0.16, 0.22, 0.015, 0x8a5a2b, 0.008); clip.add(brd); const pap = box(0.13, 0.17, 0.004, 0xffffff, 0); pap.position.z = 0.01; clip.add(pap);
       clip.position.set(0.03, 0.06, 0.06); clip.rotation.x = -0.4; add(offHand, clip);
     } else if (kind === 'dj') {
-      const mk = (col, parent) => { const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.2, 6, 10), basic(col)); st.position.set(0, 0.1, 0.02); parent.add(st); parts.push(st); return st; };
+      const mk = (col, parent) => { const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.2, 6, 16), basic(col)); st.position.set(0, 0.1, 0.02); parent.add(st); parts.push(st); return st; };
       const s1 = mk(0xff5fb2, offHand), s2 = mk(0x3ee0b0, hand);
       tick = t => { s1.rotation.z = Math.sin(t * 7) * 0.5; s2.rotation.z = Math.sin(t * 7 + 1.6) * 0.5; };
     }

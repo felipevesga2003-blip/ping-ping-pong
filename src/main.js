@@ -30,7 +30,8 @@ try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
 catch (e) { throw new Error('WebGL no disponible: activa la aceleración por hardware del navegador'); }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// PCF con radio: borde de sombra suave de verdad (PCFSoft de three tiene un desenfoque fijo y pequeño que deja escalones)
+renderer.shadowMap.type = THREE.PCFShadowMap;
 $('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -42,9 +43,10 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 2.0);
 sun.position.set(3, 9, 5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.radius = 3.5;
 Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 7, bottom: -7, near: 1, far: 26 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.012;
 scene.add(sun);
 
 const table = createTable(); scene.add(table);
@@ -626,7 +628,8 @@ function applyQuality() {
     renderer.shadowMap.enabled = sh;
     scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
   }
-  const size = q === 'high' ? 2048 : 1024;
+  const size = q === 'high' ? 4096 : 2048;
+  sun.shadow.radius = q === 'high' ? 3.5 : 2.5;
   if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   resize();
 }

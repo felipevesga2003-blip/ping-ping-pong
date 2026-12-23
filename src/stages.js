@@ -87,8 +87,8 @@ function pine(parent, x, z, s = 1, snow = false) {
   const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s);
   const tr = cyl(0.12, 0.16, 0.7, 0x7a4f2e, 0.02, false); tr.position.y = 0.35; t.add(tr);
   for (let i = 0; i < 3; i++) {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(1.0 - i * 0.24, 1.2, 9), toon(0x2f8f5b)); c.position.y = 1.0 + i * 0.62; t.add(c);
-    if (snow) { const s2 = new THREE.Mesh(new THREE.ConeGeometry(0.62 - i * 0.16, 0.5, 9), toon(0xffffff)); s2.position.y = 1.38 + i * 0.62; t.add(s2); }
+    const c = new THREE.Mesh(new THREE.ConeGeometry(1.0 - i * 0.24, 1.2, 20), toon(0x2f8f5b)); c.position.y = 1.0 + i * 0.62; t.add(c);
+    if (snow) { const s2 = new THREE.Mesh(new THREE.ConeGeometry(0.62 - i * 0.16, 0.5, 20), toon(0xffffff)); s2.position.y = 1.38 + i * 0.62; t.add(s2); }
   }
   parent.add(t);
   return t;
@@ -96,11 +96,11 @@ function pine(parent, x, z, s = 1, snow = false) {
 // frijolito decorativo sencillo (diablillos, astronautas, DJ…)
 function miniBean(color, s = 1) {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.26, 6, 14), toon(color)); body.position.y = 0.35; body.castShadow = true; g.add(body);
-  const out = new THREE.Mesh(new THREE.CapsuleGeometry(0.235, 0.26, 6, 14), outlineMat); out.position.y = 0.35; g.add(out);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.26, 6, 16), toon(color)); body.position.y = 0.35; body.castShadow = true; g.add(body);
+  const out = new THREE.Mesh(new THREE.CapsuleGeometry(0.235, 0.26, 6, 16), outlineMat); out.position.y = 0.35; g.add(out);
   for (const ex of [-0.08, 0.08]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), toon(0xffffff)); e.position.set(ex, 0.5, 0.19); g.add(e);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), toon(0x24120f)); p.position.set(ex, 0.5, 0.235); g.add(p);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 16), toon(0xffffff)); e.position.set(ex, 0.5, 0.19); g.add(e);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 12), toon(0x24120f)); p.position.set(ex, 0.5, 0.235); g.add(p);
   }
   g.scale.setScalar(s);
   return g;
@@ -137,7 +137,7 @@ function buildHall(g, ctx) {
     const x = side === 2 ? rnd(-12, 12) : (side ? 1 : -1) * (8.4 + row * 0.9), z = side === 2 ? -10.5 - row * 0.8 : rnd(-9, 9);
     shadowFans.push({ x, y: 1.6 + row * 0.55, z, s: rnd(0.8, 1.1), c: pick([0x2a3152, 0x232a48, 0x30385c, 0x1f2540]) });
   }
-  inst(new THREE.CapsuleGeometry(0.2, 0.22, 4, 8), ownToon(0xffffff), shadowFans, g);
+  inst(new THREE.CapsuleGeometry(0.2, 0.22, 6, 16), ownToon(0xffffff), shadowFans, g);
   for (const sx of [-1, 1]) { const stand = box(4.6, 4.8, 20, 0x161b30, 0, false); stand.position.set(sx * 10.2, 1.2, 0); stand.rotation.z = sx * 0.5; g.add(stand); }
   const backStand = box(26, 5, 4, 0x161b30, 0, false); backStand.position.set(0, 1.4, -12); backStand.rotation.x = -0.5; g.add(backStand);
 
@@ -207,7 +207,7 @@ function buildHall(g, ctx) {
     flipTex.needsUpdate = true;
   }
   drawFlip([0, 0, 0, 0]);
-  const ped = new THREE.Group(); ped.position.set(-2.62, 0, 0.75); ped.rotation.y = 0.9; g.add(ped);
+  const ped = new THREE.Group(); ped.position.set(-2.4, 0, 0.35); ped.rotation.y = 1.1; g.add(ped);
   const base = cyl(0.32, 0.36, 0.78, 0xc8232b, 0.02); base.position.y = 0.39; ped.add(base);
   const band = cyl(0.365, 0.365, 0.06, 0xffffff, 0); band.position.y = 0.66; ped.add(band);
   const holder = box(0.78, 0.3, 0.12, 0xc8232b, 0.015); holder.position.set(0, 0.95, 0); holder.rotation.x = -0.25; ped.add(holder);
@@ -286,7 +286,7 @@ function buildFavela(g) {
   inst(B, WHITE(), wins, g);
   inst(B, WHITE(), doors, g);
   inst(B, WHITE(), roofs, g);
-  inst(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 12), WHITE(), tanks, g, { outline: 0.02 });
+  inst(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 24), WHITE(), tanks, g, { outline: 0.02 });
   // montañas verdes al fondo y el gran peñón
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * TAU, d = 62;
@@ -354,7 +354,7 @@ function buildBeach(g) {
   [[-9, 2], [-11, -6.5], [9.5, 3], [10.5, -5.5], [-8.5, 10], [8, 11]].forEach(([x, z], i) => {
     const u = new THREE.Group(); u.position.set(x, 0, z); u.rotation.z = rnd(-0.12, 0.12);
     const pole = cyl(0.04, 0.04, 2.2, 0xffffff, 0.015); pole.position.y = 1.1; u.add(pole);
-    const top = M(new THREE.ConeGeometry(1.3, 0.55, 8, 1, true), umbMats[i % 2], 0, 2.2, 0, u); top.castShadow = true;
+    const top = M(new THREE.ConeGeometry(1.3, 0.55, 20, 1, true), umbMats[i % 2], 0, 2.2, 0, u); top.castShadow = true;
     top.material.side = THREE.DoubleSide;
     g.add(u);
     const towel = box(0.9, 0.03, 1.8, pick([0xff8fab, 0x7bdff2, 0xffd166, 0xb8f2a0]), 0.01, false); towel.position.set(x + 1.2, 0.02, z + 0.3); towel.rotation.y = rnd(-0.4, 0.4); g.add(towel);
@@ -390,15 +390,15 @@ function buildBeach(g) {
     const gl = new THREE.Group();
     const wl = M(new THREE.BoxGeometry(0.5, 0.03, 0.14), toon(0xffffff), -0.24, 0, 0, gl);
     const wr = M(new THREE.BoxGeometry(0.5, 0.03, 0.14), toon(0xffffff), 0.24, 0, 0, gl);
-    M(new THREE.SphereGeometry(0.08, 8, 6), toon(0xffffff), 0, 0, 0, gl);
+    M(new THREE.SphereGeometry(0.08, 20, 12), toon(0xffffff), 0, 0, 0, gl);
     g.add(gl); gulls.push({ gl, wl, wr, r: rnd(10, 22), h: rnd(6, 11), a: rnd(0, TAU), v: rnd(0.15, 0.3) * (Math.random() < 0.5 ? 1 : -1) });
   }
   // cangrejo que pasea junto a la pista
   const crab = new THREE.Group();
   const cb = M(new THREE.SphereGeometry(0.22, 16, 10), toon(0xff4d3d), 0, 0.14, 0, crab); cb.scale.set(1.3, 0.6, 1); cb.castShadow = true;
   for (const s of [-1, 1]) {
-    const claw = M(new THREE.SphereGeometry(0.09, 10, 8), toon(0xff4d3d), s * 0.36, 0.18, 0.12, crab);
-    for (const ex of [-0.07, 0.07]) { const st = M(new THREE.SphereGeometry(0.04, 8, 6), toon(0xffffff), ex, 0.3, 0.12, crab); M(new THREE.SphereGeometry(0.02, 6, 4), toon(0x24120f), 0, 0, 0.03, st); }
+    const claw = M(new THREE.SphereGeometry(0.09, 20, 16), toon(0xff4d3d), s * 0.36, 0.18, 0.12, crab);
+    for (const ex of [-0.07, 0.07]) { const st = M(new THREE.SphereGeometry(0.04, 20, 12), toon(0xffffff), ex, 0.3, 0.12, crab); M(new THREE.SphereGeometry(0.02, 20, 12), toon(0x24120f), 0, 0, 0.03, st); }
     claw.userData.s = s;
   }
   crab.position.set(0, 0, 7.2); g.add(crab);
@@ -435,7 +435,7 @@ function buildOlympic(g, ctx) {
     const r = 14.8 + k * 1.6, y = 1.2 + k * 1.15 + 0.35, n = Math.floor((TAU * r) / 0.75);
     for (let i = 0; i < n; i++) { const a = (i / n) * TAU + rnd(-0.01, 0.01); crowd.push({ a, r, y, x: Math.sin(a) * r, z: Math.cos(a) * r, c: pick(CC), s: rnd(0.3, 0.38) }); }
   }
-  const crowdM = inst(new THREE.SphereGeometry(1, 8, 6), WHITE(), crowd, g);
+  const crowdM = inst(new THREE.SphereGeometry(1, 20, 12), WHITE(), crowd, g);
   // torres de focos
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2, p = ring(a, 33);
@@ -448,7 +448,7 @@ function buildOlympic(g, ctx) {
   const cup = M(new THREE.CylinderGeometry(2.2, 0.9, 1.4, 20), toon(0xe9c46a), 0, 3.6, 0, torch);
   const flames = [];
   [[0xff4d1f, 2.0, 4.6], [0xff9f1c, 1.4, 3.6], [0xffe066, 0.8, 2.4]].forEach(([c, r, h], i) => {
-    const f = M(new THREE.ConeGeometry(r, h, 12), glow(c), 0, 4.3 + h / 2, 0, torch); flames.push({ f, h, i });
+    const f = M(new THREE.ConeGeometry(r, h, 20), glow(c), 0, 4.3 + h / 2, 0, torch); flames.push({ f, h, i });
   });
   g.add(torch);
   // banderas en el borde
@@ -545,8 +545,8 @@ function buildHell(g, ctx) {
     const a = (i / 8) * TAU + Math.PI / 8, p = ring(a, 9.6);
     const grp = new THREE.Group(); grp.position.copy(p); g.add(grp);
     const base = cyl(0.45, 0.6, 0.5, 0x2a1818, 0.03, false); base.position.y = 0.25; grp.add(base);
-    const f1 = M(new THREE.ConeGeometry(0.45, 1.8, 10), glow(0xff5a1f), 0, 1.3, 0, grp);
-    const f2 = M(new THREE.ConeGeometry(0.25, 1.1, 10), glow(0xffd23f), 0, 1.0, 0, grp);
+    const f1 = M(new THREE.ConeGeometry(0.45, 1.8, 20), glow(0xff5a1f), 0, 1.3, 0, grp);
+    const f2 = M(new THREE.ConeGeometry(0.25, 1.1, 20), glow(0xffd23f), 0, 1.0, 0, grp);
     jets.push({ grp, f1, f2, ph: i * 0.8, burst: 0 });
   }
   // brasas que suben
@@ -559,7 +559,7 @@ function buildHell(g, ctx) {
   const imps = [];
   for (const [x, z] of [[-8.5, -6], [8.5, -6.5], [-9, 4], [9.2, 3.5], [0, -8.5]]) {
     const b = miniBean(0xe0302a, 1.1);
-    for (const s of [-1, 1]) { const h = M(new THREE.ConeGeometry(0.05, 0.16, 8), toon(0xfff1e0), s * 0.12, 0.64, 0.02, b); h.rotation.z = -s * 0.4; }
+    for (const s of [-1, 1]) { const h = M(new THREE.ConeGeometry(0.05, 0.16, 20), toon(0xfff1e0), s * 0.12, 0.64, 0.02, b); h.rotation.z = -s * 0.4; }
     const fork = new THREE.Group(); fork.position.set(0.3, 0.35, 0.05); b.add(fork);
     M(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 6), toon(0x2a1512), 0, 0, 0, fork);
     for (const fx of [-0.06, 0, 0.06]) M(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 6), toon(0x2a1512), fx, 0.45, 0, fork);
@@ -627,7 +627,7 @@ function buildRooftop(g) {
   // antena con luz roja, depósito de agua y aires acondicionados
   const ant = cyl(0.12, 0.2, 9, 0xd0d6e2, 0.02, false); ant.position.set(-6.4, 4.5, -7.6); g.add(ant);
   for (let i = 1; i < 4; i++) { const r = cyl(0.03, 0.03, 1.4 - i * 0.3, 0xd0d6e2, 0, false); r.rotation.z = Math.PI / 2; r.position.set(-6.4, 2 + i * 2, -7.6); g.add(r); }
-  const beacon = M(new THREE.SphereGeometry(0.22, 12, 8), glow(0xff2a2a), -6.4, 9.1, -7.6, g);
+  const beacon = M(new THREE.SphereGeometry(0.22, 24, 16), glow(0xff2a2a), -6.4, 9.1, -7.6, g);
   const tank = new THREE.Group(); tank.position.set(6.2, 0, -7.2);
   for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) { const l = cyl(0.06, 0.06, 1.6, 0x6b4f3a, 0.015); l.position.set(x, 0.8, z); tank.add(l); }
   const tb = cyl(1.0, 1.0, 1.8, 0xa0704a, 0.03); tb.position.y = 2.5; tank.add(tb);
@@ -645,8 +645,8 @@ function buildRooftop(g) {
   // helicóptero dando vueltas
   const heli = new THREE.Group();
   const hb = M(new THREE.SphereGeometry(1, 18, 12), toon(0xff5a3d), 0, 0, 0, heli); hb.scale.set(1.5, 0.9, 0.9); hb.castShadow = true;
-  M(new THREE.SphereGeometry(0.62, 14, 10), ownToon(0x9fe0ff, { transparent: true, opacity: 0.8 }), 0.75, 0.15, 0, heli);
-  const boom = M(new THREE.CylinderGeometry(0.12, 0.22, 2.4, 10), toon(0xff5a3d), -2.1, 0.2, 0, heli); boom.rotation.z = Math.PI / 2;
+  M(new THREE.SphereGeometry(0.62, 28, 20), ownToon(0x9fe0ff, { transparent: true, opacity: 0.8 }), 0.75, 0.15, 0, heli);
+  const boom = M(new THREE.CylinderGeometry(0.12, 0.22, 2.4, 24), toon(0xff5a3d), -2.1, 0.2, 0, heli); boom.rotation.z = Math.PI / 2;
   const rotor = M(new THREE.BoxGeometry(5, 0.05, 0.25), toon(0x2a1512), 0, 1.0, 0, heli);
   const rotor2 = M(new THREE.BoxGeometry(0.25, 0.05, 5), toon(0x2a1512), 0, 1.0, 0, heli);
   const tailR = M(new THREE.BoxGeometry(0.06, 1.0, 0.15), toon(0x2a1512), -3.3, 0.3, 0.12, heli);
@@ -656,8 +656,8 @@ function buildRooftop(g) {
   const birds = [];
   for (const [x, z] of [[-3, 8.5], [2.5, 8.5], [7.5, 3], [-7.5, -3]]) {
     const b = new THREE.Group(); b.position.set(x, 0.72, z);
-    M(new THREE.SphereGeometry(0.13, 10, 8), toon(0x8a8fa8), 0, 0.1, 0, b).scale.set(1.3, 1, 1);
-    const hd = M(new THREE.SphereGeometry(0.08, 10, 8), toon(0x6b7090), 0.13, 0.22, 0, b);
+    M(new THREE.SphereGeometry(0.13, 20, 16), toon(0x8a8fa8), 0, 0.1, 0, b).scale.set(1.3, 1, 1);
+    const hd = M(new THREE.SphereGeometry(0.08, 20, 16), toon(0x6b7090), 0.13, 0.22, 0, b);
     g.add(b); birds.push({ b, hd, ph: rnd(0, TAU) });
   }
   return (t, dt) => {
@@ -711,7 +711,7 @@ function buildMoon(g) {
   inst(new THREE.DodecahedronGeometry(1), WHITE(), rocks, g, { outline: 0.02 });
   // módulo lunar
   const lm = new THREE.Group(); lm.position.set(-11, 0, -8); lm.rotation.y = 0.6;
-  const lb = M(new THREE.CylinderGeometry(1.1, 1.1, 1.2, 8), toon(0xe0b24a), 0, 1.6, 0, lm); lb.castShadow = true;
+  const lb = M(new THREE.CylinderGeometry(1.1, 1.1, 1.2, 24), toon(0xe0b24a), 0, 1.6, 0, lm); lb.castShadow = true;
   const lt = box(1.3, 0.9, 1.3, 0xdfe3ea, 0.03); lt.position.y = 2.65; lm.add(lt);
   M(new THREE.CircleGeometry(0.25, 16), toon(0x2a1512), 0, 2.75, 0.66, lm);
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + Math.PI / 4; const l = cyl(0.05, 0.05, 1.8, 0xc9ccd6, 0.015); l.position.set(Math.sin(a) * 1.3, 0.8, Math.cos(a) * 1.3); l.rotation.set(Math.cos(a) * 0.4, 0, -Math.sin(a) * 0.4); lm.add(l); const f = cyl(0.25, 0.25, 0.06, 0xc9ccd6, 0.01); f.position.set(Math.sin(a) * 1.65, 0.03, Math.cos(a) * 1.65); lm.add(f); }
@@ -720,7 +720,7 @@ function buildMoon(g) {
   for (const [x, z, r] of [[11, -9, 2.4], [14.5, -5, 1.6], [12.5, -13, 1.8]]) {
     M(new THREE.CylinderGeometry(r + 0.1, r + 0.1, 0.3, 24), toon(0xdfe3ea), x, 0.15, z, g);
     M(new THREE.SphereGeometry(r, 24, 14, 0, TAU, 0, Math.PI / 2), ownToon(0x9fe0ff, { transparent: true, opacity: 0.55 }), x, 0.3, z, g);
-    M(new THREE.SphereGeometry(r * 0.35, 12, 10), toon(0x5fd36e), x, 0.5, z, g);
+    M(new THREE.SphereGeometry(r * 0.35, 24, 20), toon(0x5fd36e), x, 0.5, z, g);
   }
   const dish = new THREE.Group(); dish.position.set(9.5, 0, 7);
   const dp = cyl(0.1, 0.14, 2, 0xdfe3ea, 0.02); dp.position.y = 1; dish.add(dp);
@@ -737,7 +737,7 @@ function buildMoon(g) {
   const astros = [];
   for (const [x, z, ph] of [[-8.5, 5.5, 0], [8.8, -3, 1.6]]) {
     const b = miniBean(0xf2f4f8, 1.25);
-    const visor = M(new THREE.SphereGeometry(0.17, 14, 10), ownToon(0xffc93c, { emissive: 0x442200 }), 0, 0.5, 0.1, b); visor.scale.set(1.1, 0.75, 0.8);
+    const visor = M(new THREE.SphereGeometry(0.17, 28, 20), ownToon(0xffc93c, { emissive: 0x442200 }), 0, 0.5, 0.1, b); visor.scale.set(1.1, 0.75, 0.8);
     const pack = box(0.3, 0.32, 0.14, 0xdfe3ea, 0.015); pack.position.set(0, 0.38, -0.24); b.add(pack);
     b.position.set(x, 0, z); b.lookAt(0, 0, 0); g.add(b); astros.push({ b, ph });
   }
@@ -771,8 +771,8 @@ function buildPolar(g) {
   for (const [x, z] of [[-9, 2.5], [9.5, -1.5]]) {
     const sm = new THREE.Group(); sm.position.set(x, 0, z); sm.lookAt(0, 0, 0);
     [[0.55, 0.5], [0.4, 1.25], [0.28, 1.8]].forEach(([r, y]) => { const s = sphere(r, 0xffffff, 0.02); s.position.y = y; sm.add(s); });
-    const nose = M(new THREE.ConeGeometry(0.06, 0.3, 8), toon(0xff8a3d), 0, 1.8, 0.4, sm); nose.rotation.x = Math.PI / 2;
-    for (const ex of [-0.1, 0.1]) M(new THREE.SphereGeometry(0.035, 8, 6), toon(0x24120f), ex, 1.9, 0.25, sm);
+    const nose = M(new THREE.ConeGeometry(0.06, 0.3, 20), toon(0xff8a3d), 0, 1.8, 0.4, sm); nose.rotation.x = Math.PI / 2;
+    for (const ex of [-0.1, 0.1]) M(new THREE.SphereGeometry(0.035, 20, 12), toon(0x24120f), ex, 1.9, 0.25, sm);
     const scarf = M(new THREE.TorusGeometry(0.32, 0.07, 6, 18), toon(0xff5a6e), 0, 1.55, 0, sm); scarf.rotation.x = Math.PI / 2;
     g.add(sm);
   }
@@ -780,11 +780,11 @@ function buildPolar(g) {
   const pens = [];
   for (let i = 0; i < 9; i++) {
     const p = new THREE.Group();
-    const body = M(new THREE.CapsuleGeometry(0.2, 0.25, 6, 14), toon(0x1f2340), 0, 0.33, 0, p); body.castShadow = true;
-    M(new THREE.CapsuleGeometry(0.21, 0.25, 6, 14), outlineMat, 0, 0.33, 0, p);
-    const belly = M(new THREE.SphereGeometry(0.17, 14, 10), toon(0xffffff), 0, 0.3, 0.07, p); belly.scale.set(0.95, 1.4, 0.8);
-    for (const ex of [-0.07, 0.07]) { M(new THREE.SphereGeometry(0.045, 8, 6), toon(0xffffff), ex, 0.52, 0.16, p); M(new THREE.SphereGeometry(0.022, 6, 4), toon(0x24120f), ex, 0.52, 0.2, p); }
-    const beak = M(new THREE.ConeGeometry(0.05, 0.12, 8), toon(0xffa53d), 0, 0.45, 0.22, p); beak.rotation.x = Math.PI / 2;
+    const body = M(new THREE.CapsuleGeometry(0.2, 0.25, 6, 16), toon(0x1f2340), 0, 0.33, 0, p); body.castShadow = true;
+    M(new THREE.CapsuleGeometry(0.21, 0.25, 6, 16), outlineMat, 0, 0.33, 0, p);
+    const belly = M(new THREE.SphereGeometry(0.17, 28, 20), toon(0xffffff), 0, 0.3, 0.07, p); belly.scale.set(0.95, 1.4, 0.8);
+    for (const ex of [-0.07, 0.07]) { M(new THREE.SphereGeometry(0.045, 20, 12), toon(0xffffff), ex, 0.52, 0.16, p); M(new THREE.SphereGeometry(0.022, 20, 12), toon(0x24120f), ex, 0.52, 0.2, p); }
+    const beak = M(new THREE.ConeGeometry(0.05, 0.12, 20), toon(0xffa53d), 0, 0.45, 0.22, p); beak.rotation.x = Math.PI / 2;
     for (const fx of [-0.09, 0.09]) M(new THREE.BoxGeometry(0.1, 0.03, 0.14), toon(0xffa53d), fx, 0.02, 0.06, p);
     const wings = [-1, 1].map(s => { const w = M(new THREE.BoxGeometry(0.04, 0.26, 0.12), toon(0x1f2340), s * 0.21, 0.36, 0, p); return w; });
     p.scale.setScalar(rnd(0.9, 1.3)); g.add(p);
@@ -837,7 +837,7 @@ function buildSea(g) {
     const n = 5 + Math.floor(Math.random() * 4), col = pick([0x2fa84a, 0x3fbf5a, 0x5fd36e, 0x7ac74f]);
     for (let k = 0; k < n; k++) {
       const s = new THREE.Group(); s.position.y = k === 0 ? 0 : 0.55; parent.add(s);
-      const leaf = M(new THREE.CapsuleGeometry(0.09, 0.4, 4, 8), toon(col), 0, 0.27, 0, s); leaf.scale.z = 0.5;
+      const leaf = M(new THREE.CapsuleGeometry(0.09, 0.4, 6, 16), toon(col), 0, 0.27, 0, s); leaf.scale.z = 0.5;
       segs.push(s); parent = s;
     }
     weeds.push({ segs, ph: rnd(0, TAU) });
@@ -864,7 +864,7 @@ function buildSea(g) {
   const chest = new THREE.Group(); chest.position.set(9, 0, -9); chest.rotation.y = -0.6;
   const cb = box(1.1, 0.6, 0.7, 0x8a5a2b, 0.03); cb.position.y = 0.3; chest.add(cb);
   const lid = box(1.1, 0.12, 0.7, 0x6b4423, 0.03); lid.position.set(0, 0.75, -0.25); lid.rotation.x = -0.8; chest.add(lid);
-  for (let i = 0; i < 6; i++) { const c = M(new THREE.SphereGeometry(0.1, 10, 8), glow(0xffd23f), rnd(-0.4, 0.4), 0.62, rnd(-0.2, 0.2), chest); }
+  for (let i = 0; i < 6; i++) { const c = M(new THREE.SphereGeometry(0.1, 20, 16), glow(0xffd23f), rnd(-0.4, 0.4), 0.62, rnd(-0.2, 0.2), chest); }
   g.add(chest);
   // bancos de peces
   const schools = [];
@@ -872,9 +872,9 @@ function buildSea(g) {
     const col = pick([0xffa53d, 0xffd166, 0x5fc8ff, 0xff6b9a, 0x9b8cff]), fish = [];
     for (let i = 0; i < 12; i++) {
       const f = new THREE.Group();
-      const body = M(new THREE.SphereGeometry(0.16, 12, 8), toon(col), 0, 0, 0, f); body.scale.set(1.6, 1, 0.6);
+      const body = M(new THREE.SphereGeometry(0.16, 24, 16), toon(col), 0, 0, 0, f); body.scale.set(1.6, 1, 0.6);
       const tail = M(new THREE.ConeGeometry(0.12, 0.2, 4), toon(col), -0.3, 0, 0, f); tail.rotation.z = Math.PI / 2;
-      M(new THREE.SphereGeometry(0.035, 6, 4), toon(0x24120f), 0.17, 0.04, 0.07, f);
+      M(new THREE.SphereGeometry(0.035, 20, 12), toon(0x24120f), 0.17, 0.04, 0.07, f);
       g.add(f); fish.push({ f, tail, o: new THREE.Vector3(rnd(-1, 1), rnd(-0.5, 0.5), rnd(-1, 1)) });
     }
     schools.push({ fish, r: rnd(10, 17), h: rnd(2.5, 6), v: rnd(0.12, 0.25) * (s % 2 ? 1 : -1), a: rnd(0, TAU) });
@@ -896,7 +896,7 @@ function buildSea(g) {
   // rayos de luz desde la superficie
   const rays = [];
   for (let i = 0; i < 7; i++) {
-    const r = M(new THREE.CylinderGeometry(0.6, 2.6, 30, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), rnd(-20, 20), 15, rnd(-25, 5), g);
+    const r = M(new THREE.CylinderGeometry(0.6, 2.6, 30, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), (Math.random() < 0.5 ? -1 : 1) * rnd(9.5, 22), 15, rnd(-25, 5), g);
     r.rotation.z = rnd(-0.25, 0.25); rays.push({ r, ph: rnd(0, TAU), x: r.position.x });
   }
   // ballena lejana
@@ -904,7 +904,7 @@ function buildSea(g) {
   const wb = M(new THREE.CapsuleGeometry(2.4, 6, 8, 16), toon(0x3a6fb0), 0, 0, 0, whale); wb.rotation.z = Math.PI / 2;
   const belly = M(new THREE.CapsuleGeometry(2.0, 5, 8, 16), toon(0xbfd6ee), 0, -0.9, 0, whale); belly.rotation.z = Math.PI / 2; belly.scale.z = 0.8;
   const tailW = M(new THREE.BoxGeometry(0.4, 0.3, 4.4), toon(0x3a6fb0), -6.4, 0.4, 0, whale);
-  M(new THREE.SphereGeometry(0.25, 8, 6), toon(0x24120f), 3.6, 0.5, 1.6, whale);
+  M(new THREE.SphereGeometry(0.25, 20, 12), toon(0x24120f), 3.6, 0.5, 1.6, whale);
   g.add(whale);
   return (t, dt) => {
     for (const w of weeds) w.segs.forEach((s, k) => { s.rotation.z = Math.sin(t * 1.2 + w.ph + k * 0.5) * 0.18; s.rotation.x = Math.cos(t * 0.9 + w.ph + k * 0.4) * 0.1; });
@@ -965,7 +965,7 @@ function buildNeon(g, ctx) {
   const strip = M(new THREE.BoxGeometry(3.22, 0.08, 0.02), glow(0x3df2ff), 0, 0.85, -7.69, g);
   const dj = miniBean(0xffc93c, 1.5); dj.position.set(0, 0.6, -8.9); g.add(dj);
   const phones = M(new THREE.TorusGeometry(0.25, 0.04, 6, 20, Math.PI), toon(0x2a1512), 0, 0.68, 0, dj);
-  for (const s of [-1, 1]) M(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), toon(0xff3df2), s * 0.25, 0.62, 0, dj).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) M(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 24), toon(0xff3df2), s * 0.25, 0.62, 0, dj).rotation.z = Math.PI / 2;
   // láseres
   const lasers = [];
   for (let i = 0; i < 6; i++) {
@@ -1074,7 +1074,7 @@ function buildColosseum(g, ctx) {
   const steps = [11, 8.5, 6, 3.5, 2, 4.5, 7.5];
   steps.forEach((hh, k) => {
     const t0 = gap0 + (k / steps.length) * gapL;
-    const seg = M(new THREE.CylinderGeometry(31.2, 31.2, hh, 10, 1, true, t0, gapL / steps.length + 0.004), wallMat, 0, T0 + hh / 2, 0, ring);
+    const seg = M(new THREE.CylinderGeometry(31.2, 31.2, hh, 24, 1, true, t0, gapL / steps.length + 0.004), wallMat, 0, T0 + hh / 2, 0, ring);
     seg.material = wallMat;
   });
   const rubble = [];
@@ -1101,7 +1101,7 @@ function buildColosseum(g, ctx) {
     const r = 14.8 + k * 1.55, y = 2.6 + k * RISE + 0.35, n = Math.floor((TAU * r) / 0.78);
     for (let i = 0; i < n; i++) { const a = (i / n) * TAU + rnd(-0.01, 0.01); if (Math.random() < 0.08) continue; crowd.push({ a, y, x: Math.sin(a) * r * 1.22, z: Math.cos(a) * r, c: pick(CC), s: rnd(0.3, 0.37) }); }
   }
-  const crowdM = inst(new THREE.SphereGeometry(1, 8, 6), WHITE(), crowd, g);
+  const crowdM = inst(new THREE.SphereGeometry(1, 20, 12), WHITE(), crowd, g);
   // ---- palco imperial (pulvinar) ----
   const pul = new THREE.Group(); pul.position.set(0, 2.6 + 2 * RISE + 0.2, -17.2); g.add(pul);
   const plat = box(6, 0.4, 3, 0xe9dcbc, 0.03); pul.add(plat);
@@ -1114,7 +1114,7 @@ function buildColosseum(g, ctx) {
   M(new THREE.BoxGeometry(5.6, 0.12, 0.05), toon(0xf2b632), 0, 0.15, 1.53, pul);
   // águila dorada
   const eagle = new THREE.Group(); eagle.position.set(0, 5.25, 1.6); pul.add(eagle);
-  M(new THREE.SphereGeometry(0.28, 12, 8), toon(0xf2b632), 0, 0, 0, eagle).scale.set(0.8, 1, 0.8);
+  M(new THREE.SphereGeometry(0.28, 24, 16), toon(0xf2b632), 0, 0, 0, eagle).scale.set(0.8, 1, 0.8);
   for (const s of [-1, 1]) { const w = M(new THREE.BoxGeometry(0.9, 0.35, 0.06), toon(0xf2b632), s * 0.5, 0.15, 0, eagle); w.rotation.z = s * 0.45; }
   M(new THREE.ConeGeometry(0.08, 0.2, 6), toon(0xe08a1a), 0, 0.25, 0.25, eagle).rotation.x = Math.PI / 2;
   // ---- arena: braseros, estandartes, estatuas y escudos ----
@@ -1124,8 +1124,8 @@ function buildColosseum(g, ctx) {
     const br = new THREE.Group(); br.position.copy(p); g.add(br);
     for (let k = 0; k < 3; k++) { const l = cyl(0.03, 0.03, 1.2, 0x3a2a1c, 0.01, false); const la = k * TAU / 3; l.position.set(Math.sin(la) * 0.22, 0.55, Math.cos(la) * 0.22); l.rotation.set(Math.cos(la) * 0.25, 0, -Math.sin(la) * 0.25); br.add(l); }
     const bowl = M(new THREE.CylinderGeometry(0.42, 0.22, 0.28, 14), toon(0xb07a2a), 0, 1.2, 0, br);
-    const f1 = M(new THREE.ConeGeometry(0.32, 0.9, 10), glow(0xff6a1f), 0, 1.75, 0, br);
-    const f2 = M(new THREE.ConeGeometry(0.18, 0.6, 8), glow(0xffd23f), 0, 1.6, 0, br);
+    const f1 = M(new THREE.ConeGeometry(0.32, 0.9, 20), glow(0xff6a1f), 0, 1.75, 0, br);
+    const f2 = M(new THREE.ConeGeometry(0.18, 0.6, 20), glow(0xffd23f), 0, 1.6, 0, br);
     flames.push({ f1, f2, ph: i });
   }
   const banTex = canvasTex(128, 256, (c, W, Hh) => {
@@ -1155,7 +1155,7 @@ function buildColosseum(g, ctx) {
     if (Math.abs(p.x) < 8 && p.z > -6) continue;
     const sh = new THREE.Group(); sh.position.set(p.x, 0.55, p.z); sh.lookAt(0, 0.55, 0); sh.rotateX(-0.25); g.add(sh);
     M(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 20), toon(i % 2 ? 0xb8261c : 0xc9a24a), 0, 0, 0, sh).rotation.x = Math.PI / 2;
-    M(new THREE.SphereGeometry(0.14, 10, 8), toon(0xf2b632), 0, 0, 0.06, sh).scale.z = 0.5;
+    M(new THREE.SphereGeometry(0.14, 20, 16), toon(0xf2b632), 0, 0, 0.06, sh).scale.z = 0.5;
   }
   let waveBoost = 0;
   ctx.hype = s => { waveBoost = Math.max(waveBoost, 2.5 * s); };
@@ -1201,12 +1201,12 @@ function buildPark(g) {
     crowns.push({ x, y: h + s * 0.55, z, s, c: pick([0x4f9a3a, 0x5fae45, 0x478a34, 0x6cbc4f]) });
     crowns.push({ x: x + rnd(-0.5, 0.5), y: h + s * 0.95, z: z + rnd(-0.4, 0.4), s: s * 0.7, c: pick([0x5fae45, 0x74c455]) });
   }
-  inst(new THREE.CylinderGeometry(0.5, 0.6, 1, 8), ownToon(0xffffff), trunks, g, { outline: 0.06 });
-  inst(new THREE.IcosahedronGeometry(0.9, 1), ownToon(0xffffff), crowns, g, { outline: 0.03, shadow: true });
+  inst(new THREE.CylinderGeometry(0.5, 0.6, 1, 24), ownToon(0xffffff), trunks, g, { outline: 0.06 });
+  inst(new THREE.IcosahedronGeometry(0.9, 2), ownToon(0xffffff), crowns, g, { outline: 0.03, shadow: true });
   // arbustos bajos
   const bushes = [];
   for (let i = 0; i < 16; i++) { const a = rnd(0, TAU), d = rnd(6.5, 9); bushes.push({ x: Math.sin(a) * d * 0.8, y: 0.25, z: Math.cos(a) * d, s: rnd(0.4, 0.7), c: pick([0x3f8a32, 0x4f9a3a]) }); }
-  inst(new THREE.IcosahedronGeometry(0.8, 1), ownToon(0xffffff), bushes, g, { outline: 0.04 });
+  inst(new THREE.IcosahedronGeometry(0.8, 2), ownToon(0xffffff), bushes, g, { outline: 0.04 });
   // bancos de madera
   for (const [x, z, ry] of [[-3.2, -1.4, Math.PI / 2], [3.3, 1.8, -Math.PI / 2]]) {
     const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry;
@@ -1220,7 +1220,7 @@ function buildPark(g) {
   const post = cyl(0.05, 0.07, 3.4, 0x2b2b33, 0.012); post.position.y = 1.7; lamp.add(post);
   const arm = box(0.5, 0.05, 0.05, 0x2b2b33, 0.01); arm.position.set(0.22, 3.35, 0); lamp.add(arm);
   const head = cyl(0.16, 0.08, 0.16, 0x2b2b33, 0.01); head.position.set(0.45, 3.28, 0); lamp.add(head);
-  M(new THREE.SphereGeometry(0.07, 10, 8), glow(0xfff1c2), 0.45, 3.18, 0, lamp);
+  M(new THREE.SphereGeometry(0.07, 20, 16), glow(0xfff1c2), 0.45, 3.18, 0, lamp);
   g.add(lamp);
   // papelera y una pelota perdida
   const bin = cyl(0.2, 0.17, 0.55, 0x2f8f5b, 0.012); bin.position.set(2.5, 0.28, -3.6); g.add(bin);
@@ -1325,7 +1325,7 @@ function buildWarehouse(g) {
   const swing = new THREE.Group(); swing.position.set(0, 6.6, 0); g.add(swing);
   M(new THREE.CylinderGeometry(0.008, 0.008, 3.4, 4), ownToon(0x111111), 0, -1.7, 0, swing);
   const shade = cyl(0.08, 0.36, 0.26, 0x3c4a3c, 0.012); shade.position.y = -3.45; swing.add(shade);
-  M(new THREE.SphereGeometry(0.09, 12, 10), glow(0xfff1c2), 0, -3.6, 0, swing);
+  M(new THREE.SphereGeometry(0.09, 24, 20), glow(0xfff1c2), 0, -3.6, 0, swing);
   const bulb = new THREE.PointLight(0xffd89a, 6, 9, 1.6); bulb.position.y = -3.7; swing.add(bulb);
   // polvo flotando en el aire
   const dustGeo = new THREE.BufferGeometry(), N = 160, pos = new Float32Array(N * 3);
@@ -1403,7 +1403,7 @@ function buildGym(g) {
     const board = box(1.8, 1.1, 0.06, 0xffffff, 0.012); board.position.set(0, 3.4, 0.4); h.add(board);
     const sq = box(0.6, 0.45, 0.065, 0xE8301F, 0, false); sq.position.set(0, 3.2, 0.41); h.add(sq);
     const rim = M(new THREE.TorusGeometry(0.23, 0.02, 6, 20), ownToon(0xff7a1a), 0, 3.05, 0.72, h); rim.rotation.x = Math.PI / 2;
-    const net = M(new THREE.CylinderGeometry(0.23, 0.15, 0.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }), 0, 2.84, 0.72, h);
+    const net = M(new THREE.CylinderGeometry(0.23, 0.15, 0.4, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }), 0, 2.84, 0.72, h);
     const arm = box(0.1, 0.1, 0.9, 0x2b2b33, 0.01); arm.position.set(0, 3.6, -0.1); h.add(arm);
     g.add(h);
   }
@@ -1435,7 +1435,7 @@ function buildClub(g) {
   tubeLights(g, [[-6, -8, 4], [0, -8, 4], [6, -8, 4], [-6, 0, 4], [0, 0, 4], [6, 0, 4], [-6, 8, 4], [6, 8, 4]], 6.3);
   // separadores azules de club alrededor de la pista
   const sepT = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#1d3f7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = `400 ${h * 0.42}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CLUB PONG CIUDAD', w / 2, h / 2, w * 0.92); });
-  for (const [x, z, ry] of [[-3.3, -2.2, Math.PI / 2], [-3.3, 2.2, Math.PI / 2], [3.3, -2.2, -Math.PI / 2], [3.3, 2.2, -Math.PI / 2], [-1.4, -5.6, 0], [1.4, -5.6, 0]]) {
+  for (const [x, z, ry] of [[-3.75, -2.4, Math.PI / 2], [-3.75, 2.4, Math.PI / 2], [3.75, -2.4, -Math.PI / 2], [3.75, 2.4, -Math.PI / 2], [-1.4, -6.3, 0], [1.4, -6.3, 0]]) {
     const s = M(new THREE.BoxGeometry(2.6, 0.7, 0.04), ownToon(0xffffff, { map: sepT }), x, 0.35, z, g); s.rotation.y = ry;
   }
   // otras mesas con socios entrenando (pelotas que van y vienen)
@@ -1576,12 +1576,12 @@ function buildVillage(g) {
     const a0 = -1.1 + k * 0.55, a1 = a0 + 0.55;
     for (let j = 0; j <= 10; j++) {
       const u = j / 10, a = a0 + (a1 - a0) * u, x = Math.sin(a) * 9, z = -Math.cos(a) * 7.8, y = 4.2 - Math.sin(u * Math.PI) * 0.7;
-      bulbs.push(M(new THREE.SphereGeometry(0.06, 8, 6), glow(pick([0xffe9a8, 0xffc629, 0xff9f45])), x, y, z, g));
+      bulbs.push(M(new THREE.SphereGeometry(0.06, 20, 12), glow(pick([0xffe9a8, 0xffc629, 0xff9f45])), x, y, z, g));
     }
   }
   // atletas paseando en chándal y algunos mirando
   const walkers = [];
-  for (let i = 0; i < 7; i++) { const b = miniBean(pick([0xE8301F, 0x1b2a6b, 0x2f8f5b, 0xffc629, 0xffffff, 0x5ec6ea]), 1); g.add(b); walkers.push({ b, r: rnd(8, 12), sp: rnd(0.05, 0.1) * (i % 2 ? 1 : -1), a: rnd(0, TAU) }); }
+  for (let i = 0; i < 7; i++) { const b = miniBean(pick([0xE8301F, 0x1b2a6b, 0x2f8f5b, 0xffc629, 0xffffff, 0x5ec6ea]), 1); g.add(b); walkers.push({ b, r: rnd(7.6, 8.4), sp: rnd(0.05, 0.1) * (i % 2 ? 1 : -1), a: rnd(0, TAU) }); }
   const bob = watchers(g, [[-4.2, 0, -5.5], [-3.6, 0, -6.2], [4, 0, -5.8], [4.6, 0, 5.6], [-4.4, 0, 6]], [0xE8301F, 0x1b2a6b, 0xffc629, 0x2f8f5b, 0xffffff]);
   return t => {
     bob(t);
