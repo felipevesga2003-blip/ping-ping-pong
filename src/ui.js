@@ -350,6 +350,7 @@ export function createMenu({ settings, onChange, onPlay, onStory, blip, onLook, 
     $('navRules').textContent = `${DIFFS[d].name} · a ${settings.target}`;
     $('vsDiff').textContent = DIFFS[d].name;
     $('factTarget').textContent = `Primero a ${settings.target}`;
+    if ($('factBest')) $('factBest').textContent = +settings.bestOf > 1 ? 'Mejor de ' + settings.bestOf : 'Un juego';
     $('factMove').textContent = +settings.assist ? 'Automático' : 'Manual';
     // personaje
     const L = settings.look;
@@ -378,3 +379,32 @@ export function createMenu({ settings, onChange, onPlay, onStory, blip, onLook, 
   select(0, false);
   return { key, refresh, renderChar, stripLocked, pane: () => NAV[sel], go: id => select(NAV.indexOf(id), false), charTab: id => { charTab = id; renderChar(); } };
 }
+
+// ---------- Barra de ayuda contextual ----------
+// Como en los menús de los juegos grandes: no hay una descripción gris debajo de cada opción, sino una
+// sola línea abajo que explica lo que tienes enfocado (ratón, teclado o mando). Contenedor: [data-help-host]
+// con un .help-line dentro; fuentes: [data-help] o el texto (oculto) de .set-lbl span / .opt-lbl span.
+const HELP_SEL = '[data-help], .set-row, .opt-row';
+let helpHost = null;
+function helpText(host, el) {
+  if (!el) return host.dataset.helpHost || '';
+  if (el.dataset.help) return el.dataset.help;
+  const s = el.querySelector(':scope > .set-lbl span, :scope > .opt-lbl span');
+  return (s && s.textContent.trim()) || host.dataset.helpHost || '';
+}
+function showHelp(target) {
+  const host = target && target.closest ? target.closest('[data-help-host]') : null;
+  if (helpHost && helpHost !== host) { const l = helpHost.querySelector('.help-line'); if (l) l.textContent = helpHost.dataset.helpHost || ''; helpHost.querySelectorAll('.is-help').forEach(x => x.classList.remove('is-help')); }
+  helpHost = host;
+  if (!host) return;
+  const line = host.querySelector('.help-line'); if (!line) return;
+  const el = target.closest(HELP_SEL);
+  const row = el && host.contains(el) ? el : null;
+  const txt = helpText(host, row);
+  if (line.textContent !== txt) { line.textContent = txt; line.classList.remove('flip'); void line.offsetWidth; line.classList.add('flip'); }
+  host.querySelectorAll('.is-help').forEach(x => { if (x !== row) x.classList.remove('is-help'); });
+  if (row && (row.matches('.set-row, .opt-row, .up-row'))) row.classList.add('is-help');
+}
+document.addEventListener('mouseover', e => showHelp(e.target));
+document.addEventListener('focusin', e => showHelp(e.target));
+document.querySelectorAll('[data-help-host]').forEach(h => { const l = h.querySelector('.help-line'); if (l) l.textContent = h.dataset.helpHost || ''; });

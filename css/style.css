@@ -984,3 +984,87 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 .cm-bub.r::before { right: 34px; } .cm-bub.r::after { right: 42px; }
 .cm-cap.mini span { display: none; }
 .ws-intro b { margin-right: .45em; }
+
+/* =============================================================
+   CAPA «ESTUDIO» — patrones de menús de juegos grandes
+   (Mario Tennis Aces, Mario & Sonic Tokio 2020, Street Fighter V,
+   Rocket League, Splatoon 2, Hades, Ghost of Tsushima):
+   · una sola línea de ayuda contextual abajo, nada de descripciones
+     grises bajo cada opción ni etiquetas en pastilla;
+   · la fila enfocada se marca entera (barra roja + fondo);
+   · títulos sin subtítulo de categoría; moneda como número.
+   ============================================================= */
+.set-lbl span, .opt-lbl span { display: none; }
+#plKicker, #pfKicker { display: none; }
+.help-line { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; padding: 9px 16px 9px 14px; background: var(--ink); color: var(--paper); font: 500 14px/1.35 var(--zen); }
+.help-line::before { content: ""; flex: none; border: 6px solid transparent; border-left: 9px solid var(--yellow); border-right: 0; }
+.help-line.flip { animation: helpIn .22s var(--ease); }
+@keyframes helpIn { from { opacity: .25; transform: translateX(-6px); } }
+.card > .help-line { position: sticky; bottom: 0; z-index: 2; }
+.sheet > .help-line { margin: -10px 0 16px; }
+/* filas de opciones: etiqueta a la izquierda, control a la derecha; la enfocada se marca entera */
+.set-list { padding: 2px 0; }
+.set-row { position: relative; padding: 9px 16px; }
+.opt-row { position: relative; margin: 0; padding: 12px 18px; }
+.set-row.is-help, .opt-row.is-help, .up-row.is-help { background: var(--paper-2); }
+.set-row.is-help::before, .opt-row.is-help::before, .up-row.is-help::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--red); }
+/* estilos de juego: dificultad como medidor, no como pastillas */
+.sc-meta { display: flex; align-items: center; gap: 8px; font: 700 10px var(--jost); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.sc-meta .meter > i { width: 16px; height: 7px; }
+.sc-meta .meter > i.on { background: var(--red); }
+.style-card.on .sc-meta { color: var(--paper-2); }
+.style-card.on .sc-meta .meter > i { background: rgba(255,255,255,.22); }
+.style-card.on .sc-meta .meter > i.on { background: var(--yellow); }
+/* estado de conexión y monedas: sin cajita */
+.net-pill { padding: 0; border: 0; background: none; color: var(--paper-2); }
+.coin-pill { padding: 0; background: none; color: var(--yellow); gap: 6px; }
+.coin-pill svg { width: 20px; height: 20px; }
+.coin-pill b { font-size: 19px; }
+.fp-tag { padding: 0; border: 0; background: none; box-shadow: none; }
+/* vestidor y taller: caben sin scroll en una pantalla 1080 */
+.char-content { max-height: calc(100vh - 360px); }
+.ws-content { max-height: none; overflow: visible; gap: 10px; }
+/* Taller: lista de mejoras en filas (icono · nombre · rangos · valor · compra) */
+.up-list { display: flex; flex-direction: column; border: 2.5px solid var(--ink); background: var(--white); }
+.up-row { position: relative; display: grid; grid-template-columns: 32px minmax(96px, 1fr) auto 58px 74px; align-items: center; gap: 12px; padding: 7px 12px 7px 14px; }
+.up-row + .up-row { border-top: 1.5px solid var(--hair); }
+.up-row.pop { animation: pop1 .5s var(--snap); }
+.up-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: var(--white); }
+.up-ico svg { width: 16px; height: 16px; }
+.up-name { font: 400 16px var(--dela); text-transform: uppercase; }
+.up-pips { display: flex; align-items: center; gap: 4px; }
+.up-pips i { width: 15px; height: 11px; background: var(--hair); transform: skewX(-15deg); }
+.up-pips i.ms { height: 16px; }
+.up-pips i.on { background: var(--red); }
+.up-val { text-decoration: none; text-align: right; font: 400 15px var(--dela); color: var(--red); }
+.up-row .up-buy { justify-self: end; width: auto; min-width: 0; height: 30px; padding: 0 10px; border-radius: 0; transform: none; }
+.up-max { justify-self: end; font: 700 11px var(--jost); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.up-row.maxed .up-name, .up-row.maxed .up-val { color: var(--ink); }
+.up-row.maxed .up-pips i.on { background: var(--ink); }
+/* tipos de pala: mosaicos con el nombre; la descripción va a la barra de ayuda */
+.pt-tiles { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.pt-tile { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 2.5px solid var(--ink); background: var(--white); font: 400 13px var(--dela); text-transform: uppercase; color: var(--ink); cursor: pointer; }
+.pt-tile:hover { background: var(--yellow); }
+.pt-tile.on { background: var(--ink); color: var(--yellow); }
+.pt-tile.locked { background: var(--tone), var(--white); color: var(--muted); }
+.pt-lock { width: 12px; height: 12px; }
+.pl-sheet .set-list { padding: 2px 16px 2px 0; }
+.pl-sheet .set-row { padding: 8px 16px; }
+.pl-sheet .stage-row { padding-left: 0; }
+.pl-sheet .stage-row.is-help { background: none; }
+.pl-sheet .stage-row.is-help::before { display: none; }
+/* outfits: rejilla más densa para que los 28 quepan sin scroll */
+.outfit-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+.outfit { padding: 5px 4px 6px; gap: 2px; }
+.outfit .o-stage { height: 62px; }
+.outfit b { font-size: 9.5px; }
+/* el botón activo del menú no lleva subtítulo al lado: la información ya está en su panel */
+.nav-txt .sub, .nav-item.active .sub, .nav-item:hover .sub { display: none !important; }
+/* panel algo más ancho en pantallas anchas: los 28 outfits en 4 filas de 7 */
+.menu-panel { width: min(680px, 46vw); }
+.outfit-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+@media (max-height: 860px) {
+  .outfit .o-stage { height: 44px; }
+  .outfit b { font-size: 8.5px; }
+  .char-content { max-height: calc(100vh - 330px); }
+}

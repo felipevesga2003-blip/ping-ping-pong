@@ -16,51 +16,42 @@ const pct = v => `+${Math.round((v - 1) * 100)}%`;
 export function createWorkshop(cb) {
   let tab = 'char';
 
+  // lista de mejoras (como el Espejo de la Noche de Hades): icono, nombre, 5 rangos, valor y compra en una fila;
+  // la descripción de la fila enfocada sale en la barra de ayuda de abajo
   function tree(defs, levels, kind) {
-    return `<div class="tree">${Object.entries(defs).map(([k, s]) => {
-      const lv = levels[k];
-      const nodes = [];
-      for (let n = MAX_LV; n >= 1; n--) {
-        const st = n <= lv ? 'owned' : n === lv + 1 ? 'next' : 'locked';
-        const ms = MILESTONES[n] ? ' ms' : '';
-        nodes.push(`<button class="node ${st}${ms}" data-kind="${kind}" data-k="${k}" ${st === 'next' ? '' : 'tabindex="-1"'} title="${MILESTONES[n] ? MILESTONES[n] + ' · ' : ''}Nivel ${n}: ${pct(1 + n * s.per)}">
-          ${st === 'next' ? `<em>${coinHTML(PRICE)}</em>` : `<i>${n}</i>`}</button>`);
-      }
-      return `<div class="branch${lv >= MAX_LV ? ' maxed' : ''}">
-        <div class="br-head"><span class="br-ico"><svg><use href="#${ICON[k]}"/></svg></span><b>${s.name}</b><u>${lv ? pct(1 + lv * s.per) : '—'}</u></div>
-        <div class="nodes">${nodes.join('')}</div>
-        <p>${s.desc}</p>
+    return `<div class="up-list">${Object.entries(defs).map(([k, s]) => {
+      const lv = levels[k], max = lv >= MAX_LV;
+      const pips = Array.from({ length: MAX_LV }, (_, j) => `<i class="${j < lv ? 'on' : ''}${MILESTONES[j + 1] ? ' ms' : ''}"></i>`).join('');
+      const next = max ? '' : ` · siguiente rango ${pct(1 + (lv + 1) * s.per)}${MILESTONES[lv + 1] ? ' (' + MILESTONES[lv + 1] + ')' : ''}`;
+      return `<div class="up-row${max ? ' maxed' : ''}" data-k="${k}" data-help="${esc(s.desc)}${next}">
+        <span class="up-ico"><svg><use href="#${ICON[k]}"/></svg></span>
+        <b class="up-name">${s.name}</b>
+        <span class="up-pips">${pips}</span>
+        <u class="up-val">${lv ? pct(1 + lv * s.per) : '—'}</u>
+        ${max ? '<span class="up-max">Máx.</span>' : `<button class="node next up-buy" data-kind="${kind}" data-k="${k}">${coinHTML(PRICE)}</button>`}
       </div>`;
     }).join('')}</div>`;
   }
 
   function charTab() {
-    const b = boosts();
-    return `<div class="ws-intro"><div><b>Frijolito · nivel ${charLevel()}</b><span>Cada mejora cuesta ${coinHTML(PRICE)} · lo que da ganar un partido normal. Nivel 3 = Experto, nivel 5 = Maestro.</span></div></div>
-      ${tree(SKILLS, P.skills, 'char')}
-      <div class="ws-sum">${Object.keys(SKILLS).map(k => `<span>${SKILLS[k].name} <b>${pct(b[k])}</b></span>`).join('')}</div>`;
+    return tree(SKILLS, P.skills, 'char');
   }
 
   function padTab(i) {
-    const p = P.paddles[i], eff = padStats(i);
+    const p = P.paddles[i];
     const types = Object.entries(PADDLES).map(([id, t]) => {
       const own = isOwned('paddle', id), on = p.type === id;
-      return `<button class="pt-card${on ? ' on' : ''}${own ? '' : ' locked'}" data-type="${id}"><b>${t.name}</b><span>${t.desc}</span>${own ? (on ? '<i class="pt-tag">Equipada</i>' : '<i class="pt-tag ghost">Equipar</i>') : `<i class="pt-tag buy"><svg><use href="#i-lock"/></svg>${coinHTML(PRICE)}</i>`}</button>`;
+      return `<button class="pt-tile${on ? ' on' : ''}${own ? '' : ' locked'}" data-type="${id}" data-help="${esc(t.name)}: ${esc(t.desc)}${own ? '' : ' · se desbloquea por ' + PRICE + ' Pongcoins'}">${own ? '' : '<svg class="pt-lock"><use href="#i-lock"/></svg>'}${t.name}</button>`;
     }).join('');
-    const bars = Object.keys(PAD_SKILLS).map(k => `<i class="stat"><em>${PAD_SKILLS[k].name}</em><u style="width:${Math.min(100, Math.round(((eff[k] - 0.8) / 0.9) * 100))}%"></u></i>`).join('');
     return `<div class="pad-head">
         <i class="pad-swatch" style="--c:${esc(p.color)};--w:${esc(p.wood || '#e3b47a')}"></i>
         <label class="field grow"><span>Nombre de la pala</span><input id="padName" maxlength="14" spellcheck="false" autocomplete="off" value="${esc(p.name)}"></label>
         <button class="use-btn${P.active === i ? ' on' : ''}" id="padUse">${P.active === i ? 'En uso' : 'Usar esta'}</button>
       </div>
-      <div class="ws-label">Tipo de pala</div>
-      <div class="pt-grid">${types}</div>
-      <div class="ws-label">Diseño · ${PADDLE_DESIGNS[i]}</div>
-      <div class="swatch-row"><span>Goma</span><div class="swatches" data-k="padColor">${PADDLE_COLORS.map(c => `<button class="sw${p.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
-      <div class="swatch-row"><span>Madera</span><div class="swatches" data-k="padWood">${PADDLE_WOODS.map(w => `<button class="sw${p.wood === w.c ? ' on' : ''}" data-c="${w.c}" style="background:${w.c}" title="${w.name}" aria-label="${w.name}"></button>`).join('')}</div></div>
-      <div class="ws-label">Mejoras de esta pala</div>
-      ${tree(PAD_SKILLS, p.up, 'pad')}
-      <div class="pad-bars">${bars}</div>`;
+      <div class="swatch-row" data-help="Tipo de pala: cambia cómo sale la bola. Las bloqueadas se compran con Pongcoins"><span>Tipo</span><div class="pt-tiles">${types}</div></div>
+      <div class="swatch-row" data-help="Color de la goma · diseño ${esc(PADDLE_DESIGNS[i])}"><span>Goma</span><div class="swatches" data-k="padColor">${PADDLE_COLORS.map(c => `<button class="sw${p.color === c ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+      <div class="swatch-row" data-help="Tono de la madera del mango y del canto"><span>Madera</span><div class="swatches" data-k="padWood">${PADDLE_WOODS.map(w => `<button class="sw${p.wood === w.c ? ' on' : ''}" data-c="${w.c}" style="background:${w.c}" title="${w.name}" aria-label="${w.name}"></button>`).join('')}</div></div>
+      ${tree(PAD_SKILLS, p.up, 'pad')}`;
   }
 
   function render() {
@@ -68,6 +59,9 @@ export function createWorkshop(cb) {
     $('wsTabs').innerHTML = [['char', 'Frijolito'], ...P.paddles.map((p, i) => ['p' + i, p.name])]
       .map(([id, name]) => `<button data-t="${id}" class="${id === tab ? 'on' : ''}">${id !== 'char' && P.active === +id[1] ? '<i class="dot"></i>' : ''}${esc(name)}</button>`).join('');
     $('wsContent').innerHTML = tab === 'char' ? charTab() : padTab(+tab[1]);
+    // texto por defecto de la barra de ayuda (lo que no está enfocado)
+    const card = $('wsContent').closest('[data-help-host]');
+    if (card) { card.dataset.helpHost = tab === 'char' ? `Frijolito · nivel ${charLevel()} · cada mejora cuesta ${PRICE} Pongcoins · rango 3 Experto, rango 5 Maestro` : `${P.paddles[+tab[1]].name} · ${PADDLES[P.paddles[+tab[1]].type].name} · cada mejora cuesta ${PRICE} Pongcoins`; const ln = card.querySelector('.help-line'); if (ln) ln.textContent = card.dataset.helpHost; }
   }
   const slot = () => +tab[1];
   function deny() { cb.deny(`Te faltan ${PRICE - P.coins} Pongcoins · gana un partido`); }
@@ -79,10 +73,10 @@ export function createWorkshop(cb) {
       const ok = node.dataset.kind === 'char' ? buySkill(node.dataset.k) : buyPadSkill(slot(), node.dataset.k);
       if (!ok) return deny();
       cb.buySound(); render(); cb.onCoins(); if (node.dataset.kind === 'pad') cb.onPaddle();
-      const fresh = $('wsContent').querySelector(`.node.owned[data-k="${node.dataset.k}"]`); if (fresh) fresh.classList.add('pop');
+      const fresh = $('wsContent').querySelector(`.up-row[data-k="${node.dataset.k}"]`); if (fresh) fresh.classList.add('pop');
       return;
     }
-    const pt = e.target.closest('.pt-card');
+    const pt = e.target.closest('.pt-tile');
     if (pt) {
       const id = pt.dataset.type;
       if (!isOwned('paddle', id)) { if (!buyPadType(id)) return deny(); cb.buySound(); cb.onCoins(); }

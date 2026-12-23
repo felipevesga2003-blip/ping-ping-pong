@@ -251,7 +251,7 @@ export function createStory({ onPlay, onClose, blip, playerColor }) {
     const [bx, by] = POS[Math.min(cur, STORY.length - 1)];
     root.innerHTML = `
       <div class="sm-board">
-        <div class="sm-head"><span class="sheet-kicker">Modo historia · ものがたり</span><h2 class="sheet-title">Del parque<br>al oro</h2>
+        <div class="sm-head"><h2 class="sheet-title">Del parque<br>al oro</h2>
           <div class="sm-tally"><b>${last}<small>/${STORY.length}</small></b><span>partidos</span><b>${totalStars()}<small>/${STORY.length * 3}</small></b><span>estrellas</span></div></div>
         <div class="sm-map">
           <svg class="sm-path" viewBox="0 0 1100 760" preserveAspectRatio="none">

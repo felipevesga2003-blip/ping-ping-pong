@@ -246,10 +246,10 @@ document.querySelectorAll('#prelobby .seg2[data-k]').forEach(s => s.addEventList
   settings[s.dataset.k] = b.dataset.v; applySettings(); SFX.blip(); refreshPrelobby(); menu.refresh();
 }));
 function renderStages() {
-  const card = (id, name, bg) => `<button class="st-card${settings.stage === id ? ' on' : ''}" data-st="${id}"><i style="background:${bg}"></i><span>${name}</span></button>`;
+  const card = (id, name, bg, help = '') => `<button class="st-card${settings.stage === id ? ' on' : ''}" data-st="${id}" data-help="${help}"><i style="background:${bg}"></i><span>${name}</span></button>`;
   const hex = n => '#' + n.toString(16).padStart(6, '0');
-  $('plStages').innerHTML = STAGES.filter(s => !s.story).map(s => card(s.id, s.short || s.name, `url(assets/stages/${s.id}.jpg) center / cover, ${s.sky[1]}`)).join('')
-    + card('random', 'Aleatorio', 'repeating-linear-gradient(135deg, #E8301F 0 10px, #FFC629 10px 20px)');
+  $('plStages').innerHTML = STAGES.filter(s => !s.story).map(s => card(s.id, s.short || s.name, `url(assets/stages/${s.id}.jpg) center / cover, ${s.sky[1]}`, `${s.name} · ${s.desc}`)).join('')
+    + card('random', 'Aleatorio', 'repeating-linear-gradient(135deg, #E8301F 0 10px, #FFC629 10px 20px)', 'Aleatorio · un escenario distinto en cada partido');
   const s = settings.stage === 'random' ? null : stageById(settings.stage);
   $('plStageDesc').textContent = s ? s.name + ' · ' + s.desc : 'Uno distinto cada partido';
 }
