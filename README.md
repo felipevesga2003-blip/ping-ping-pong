@@ -129,7 +129,7 @@ src/story.js        modo historia: capítulos, reparto, diálogos, viñetas con 
 src/gamepad.js      lectura del mando (Gamepad API)
 src/referee.js      juez de silla con gestos y gags (señala, censura, se cae, se duerme)
 src/fx.js           estela, sombra, anillos, estrellas, confeti, retícula
-src/audio.js        sonido sintetizado (WebAudio)
+src/audio.js        sonido: grabaciones reales (assets/sfx) + música y ambientes sintetizados (WebAudio)
 src/ui.js           menú principal, selectores, vestidor (con tienda), ayuda, panel de controles
 src/progress.js     perfil, Pongcoins, desbloqueos, habilidades y las 3 palas (localStorage)
 src/workshop.js     Taller: árboles de habilidades del frijolito y de cada pala
@@ -142,3 +142,8 @@ server.js           servidor estático local (Jugar.bat)
 ```
 
 Depuración: `?debug=play&ff=6` (CPU vs CPU con avance rápido) · `?debug=bot&host=1` / `?debug=bot&sala=CÓDIGO` (bots online).
+
+## Sonido
+Concepto: **foley real de tenis de mesa + percusión japonesa**, a juego con la identidad Hinomaru. Botes y golpes recortados de un mismo peloteo real (4 variantes de cada, nunca dos iguales seguidas y con ligera variación de tono); la madera y la percusión japonesa marcan el ritmo y la interfaz: mokugyo al elegir, taiko en la cuenta atrás, tsuzumi en los golpes perfectos, furin (campanilla de viento) en las monedas, llamada de kabuki + taiko al ganar y shakuhachi al perder.
+
+Créditos (Freesound): table tennis rally — Chilsville (CC0) · ping pong ball hit — michorvath (CC0) · Ping Pong Ball Single Hit — **EminYILDIRIM (CC-BY 4.0)** · table_tennis_ball_bump — **reinsamba (CC-BY)** · TAIKO DRUM 001 — **sandyrb (CC-BY)** · Taiko Rim y Tsuzumi — **klemmy (CC-BY)** · taiko — Anuj_Shrestha1 (CC0) · Mokugyo — jonopodmore (CC0) · Wooden Blocks — NearTheAtmoshphere (CC0) · Wood Block UI Click — SignatureSoundsOrg (CC0) · kabuki — Kloudkicker1 (CC0) · Furin japanese wind chime — ayustat2001 (CC0) · shakuhachi attack — PhonosUPF (CC0) · swoosh bamboo — Evan_McLoud (CC0) · Referee whistle — Rosa-Orenes256 (CC0) · Small Crowd Applause with cheer — **AudioSea (CC-BY)** · gymnasium applause and cheers — **xtrgamr (CC-BY)** · aww — phmiller42 (CC0) · Crowd Boo — Nox_Sound (CC0).

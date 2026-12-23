@@ -1,5 +1,7 @@
 // =============================================================
-//  Audio sintetizado (WebAudio) — sin archivos externos
+//  Audio (WebAudio): grabaciones reales + percusión japonesa en
+//  assets/sfx (Freesound, CC0 / CC-BY, créditos en el README);
+//  el sintetizado de antes queda solo como respaldo si no cargan.
 // =============================================================
 // Buses: efectos → sfx, música → music, ambos → master (el silencio actúa en master)
 const AU = { ctx: null, master: null, sfx: null, music: null, muted: false, noise: null, enabled: true, sfxVol: 0.8, musicVol: 0.3 };
@@ -15,6 +17,7 @@ export function initAudio() {
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     Object.assign(AU, { ctx: A, master: m, sfx, music, noise: buf });
+    loadSamples(A);
     startMusic();
   } catch (e) { /* sin audio */ }
 }
@@ -88,20 +91,46 @@ function noise(dur, vol, freq, { delay = 0, attack = 0.002, q = 0.9, type = 'ban
   s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
 }
 
+// ---------- Muestras grabadas ----------
+// Partido real de tenis de mesa (botes y golpes recortados de un mismo peloteo), madera y percusión
+// japonesa para el ritmo y la interfaz (mokugyo, taiko, tsuzumi, furin, llamada de kabuki, shakuhachi).
+const SMP = {};
+const SMP_LIST = ['table1', 'table2', 'table3', 'table4', 'paddle1', 'paddle2', 'paddle3', 'paddle4', 'smash', 'smashboom', 'net', 'floor', 'whoosh', 'perfect',
+  'count', 'go', 'blip', 'select', 'coin', 'deny', 'win', 'win2', 'lose', 'fall', 'whistle', 'cheer', 'cheerbig', 'aww', 'boo'];
+function loadSamples(A) {
+  const v = window.__BUILD ? '?v=' + window.__BUILD : '';
+  for (const n of SMP_LIST) fetch('assets/sfx/' + n + '.mp3' + v).then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(buf => { SMP[n] = buf; }).catch(() => {});
+}
+function play(name, { vol = 1, rate = 1, delay = 0, jitter = 0.03, lp = 0 } = {}) {
+  const A = AU.ctx, b = SMP[name]; if (!A || !b) return false;
+  if (AU.muted) return true;
+  const t = A.currentTime + delay, src = A.createBufferSource(); src.buffer = b;
+  src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * jitter);
+  const g = A.createGain(); g.gain.value = vol;
+  let node = src;
+  if (lp) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; src.connect(f); node = f; }
+  node.connect(g); g.connect(AU.sfx); src.start(t);
+  return true;
+}
+// variante distinta a la última (nunca dos botes idénticos seguidos)
+const lastVar = {};
+function vary(base, n) { let k; do k = 1 + Math.floor(Math.random() * n); while (n > 1 && k === lastVar[base]); lastVar[base] = k; return base + k; }
+const BIG = ['olympic', 'hall', 'village', 'colosseum'];
+
 const on = () => AU.enabled;
 export const SFX = {
-  table(v = 1) { if (!on()) return; tone(1150, 0.05, 'sine', 0.28 * v, 720); noise(0.025, 0.12 * v, 5200); },
-  paddle(p = 0.5) { if (!on()) return; tone(480 + p * 220, 0.06, 'triangle', 0.3, 280); noise(0.05, 0.3, 2600); },
-  smash() { if (!on()) return; tone(170, 0.32, 'sawtooth', 0.22, 50); noise(0.4, 0.5, 1300); tone(1300, 0.15, 'square', 0.05, 2400); },
-  perfect() { if (!on()) return; tone(1320, 0.12, 'sine', 0.12); tone(1760, 0.18, 'sine', 0.1, 0, 0.06); },
-  net() { if (!on()) return; tone(140, 0.14, 'sine', 0.3, 80); noise(0.1, 0.2, 500); },
-  floor(v = 1) { if (!on()) return; tone(820, 0.07, 'sine', 0.16 * v, 520); },
-  whoosh() { if (!on()) return; noise(0.16, 0.16, 3200, { attack: 0.05, q: 0.6 }); },
-  cheer() { if (!on()) return; noise(1.6, 0.22, 1100, { attack: 0.25, q: 0.4 }); noise(1.2, 0.12, 2400, { attack: 0.2, q: 0.6, delay: 0.1 }); },
-  aww() { if (!on()) return; tone(420, 0.6, 'sine', 0.07, 250); noise(0.9, 0.08, 700, { attack: 0.2, q: 0.5 }); },
-  whiff() { if (!on()) return; tone(300, 0.15, 'triangle', 0.08, 180); },
+  table(v = 1) { if (!on()) return; if (play(vary('table', 4), { vol: 0.85 * Math.min(1.2, v) })) return; tone(1150, 0.05, 'sine', 0.28 * v, 720); noise(0.025, 0.12 * v, 5200); },
+  paddle(p = 0.5) { if (!on()) return; if (play(vary('paddle', 4), { vol: 0.55 + p * 0.5, rate: 1.06 - p * 0.12 })) return; tone(480 + p * 220, 0.06, 'triangle', 0.3, 280); noise(0.05, 0.3, 2600); },
+  smash() { if (!on()) return; if (play('smash', { vol: 1, jitter: 0.02 })) { play('smashboom', { vol: 0.5 }); return; } tone(170, 0.32, 'sawtooth', 0.22, 50); noise(0.4, 0.5, 1300); tone(1300, 0.15, 'square', 0.05, 2400); },
+  perfect() { if (!on()) return; if (play('perfect', { vol: 0.75 })) return; tone(1320, 0.12, 'sine', 0.12); tone(1760, 0.18, 'sine', 0.1, 0, 0.06); },
+  net() { if (!on()) return; if (play('net', { vol: 0.85, lp: 2200 })) return; tone(140, 0.14, 'sine', 0.3, 80); noise(0.1, 0.2, 500); },
+  floor(v = 1) { if (!on()) return; if (play('floor', { vol: 0.6 * Math.min(1.2, v), jitter: 0.06 })) return; tone(820, 0.07, 'sine', 0.16 * v, 520); },
+  whoosh() { if (!on()) return; if (play('whoosh', { vol: 0.45, jitter: 0.08 })) return; noise(0.16, 0.16, 3200, { attack: 0.05, q: 0.6 }); },
+  cheer() { if (!on()) return; if (play(BIG.includes(ambId) ? 'cheerbig' : 'cheer', { vol: 0.5, jitter: 0.02 })) return; noise(1.6, 0.22, 1100, { attack: 0.25, q: 0.4 }); noise(1.2, 0.12, 2400, { attack: 0.2, q: 0.6, delay: 0.1 }); },
+  aww() { if (!on()) return; if (play('aww', { vol: 0.5 })) return; tone(420, 0.6, 'sine', 0.07, 250); noise(0.9, 0.08, 700, { attack: 0.2, q: 0.5 }); },
+  whiff() { if (!on()) return; if (play('whoosh', { vol: 0.25, rate: 0.8 })) return; tone(300, 0.15, 'triangle', 0.08, 180); },
   // cuenta atrás: tres pitidos cortos y uno largo y agudo al «¡YA!»
-  count(n) { if (!on()) return; n > 0 ? tone(660, 0.12, 'square', 0.07) : (tone(1320, 0.32, 'square', 0.08), tone(1980, 0.25, 'triangle', 0.04, 0, 0.03)); },
+  count(n) { if (!on()) return; if (n > 0 ? play('count', { vol: 0.7, jitter: 0 }) : play('go', { vol: 0.75, jitter: 0 })) return; n > 0 ? tone(660, 0.12, 'square', 0.07) : (tone(1320, 0.32, 'square', 0.08), tone(1980, 0.25, 'triangle', 0.04, 0, 0.03)); },
   emote(id) {
     if (!on()) return;
     const S = { dance: [[784, 0], [988, 0.1], [1175, 0.2], [988, 0.3]], laugh: [[700, 0], [620, 0.09], [700, 0.18], [620, 0.27]], taunt: [[300, 0], [200, 0.12]],
@@ -109,16 +138,16 @@ export const SFX = {
     for (const [f, d] of S) tone(f, 0.14, id === 'angry' || id === 'taunt' ? 'sawtooth' : 'triangle', 0.06, 0, d);
   },
   // juez: silbato, porrazo al caerse y abucheo del público
-  whistle() { if (!on()) return; for (const d of [0, 0.16]) { tone(2650, 0.13, 'square', 0.035, 2500, d); noise(0.13, 0.05, 3000, { delay: d }); } },
-  fall() { if (!on()) return; tone(420, 0.35, 'triangle', 0.1, 90); noise(0.18, 0.3, 300, { delay: 0.3 }); tone(80, 0.25, 'sine', 0.25, 40, 0.3); },
-  boo() { if (!on()) return; noise(1.1, 0.15, 400, { attack: 0.2, q: 0.6 }); tone(180, 0.9, 'sawtooth', 0.025, 140); },
-  blip() { tone(880, 0.035, 'triangle', 0.07, 1100); },
+  whistle() { if (!on()) return; if (play('whistle', { vol: 0.45 })) return; for (const d of [0, 0.16]) { tone(2650, 0.13, 'square', 0.035, 2500, d); noise(0.13, 0.05, 3000, { delay: d }); } },
+  fall() { if (!on()) return; if (SMP.fall) { tone(420, 0.35, 'triangle', 0.06, 90); play('fall', { vol: 0.8, delay: 0.3 }); return; } tone(420, 0.35, 'triangle', 0.1, 90); noise(0.18, 0.3, 300, { delay: 0.3 }); tone(80, 0.25, 'sine', 0.25, 40, 0.3); },
+  boo() { if (!on()) return; if (play('boo', { vol: 0.45 })) return; noise(1.1, 0.15, 400, { attack: 0.2, q: 0.6 }); tone(180, 0.9, 'sawtooth', 0.025, 140); },
+  blip() { if (play('blip', { vol: 0.4, jitter: 0.08 })) return; tone(880, 0.035, 'triangle', 0.07, 1100); },
   // tienda: moneda al comprar / ganar y "no llega" al faltar Pongcoins
-  coin() { tone(1320, 0.07, 'square', 0.05); tone(1980, 0.22, 'square', 0.05, 0, 0.07); },
-  deny() { tone(220, 0.09, 'square', 0.05); tone(180, 0.14, 'square', 0.05, 0, 0.1); },
-  select() { tone(520, 0.08, 'triangle', 0.1, 780); tone(1040, 0.12, 'triangle', 0.07, 0, 0.06); },
-  win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'square', 0.08, 0, i * 0.12)); },
-  lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.15)); },
+  coin() { if (play('coin', { vol: 0.5, jitter: 0.04 })) return; tone(1320, 0.07, 'square', 0.05); tone(1980, 0.22, 'square', 0.05, 0, 0.07); },
+  deny() { if (play('deny', { vol: 0.6, rate: 0.85 })) return; tone(220, 0.09, 'square', 0.05); tone(180, 0.14, 'square', 0.05, 0, 0.1); },
+  select() { if (play('select', { vol: 0.55, jitter: 0.05 })) return; tone(520, 0.08, 'triangle', 0.1, 780); tone(1040, 0.12, 'triangle', 0.07, 0, 0.06); },
+  win() { if (play('win', { vol: 0.8, jitter: 0 })) { play('win2', { vol: 0.6, delay: 1.1, jitter: 0 }); return; } [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'square', 0.08, 0, i * 0.12)); },
+  lose() { if (play('lose', { vol: 0.6, rate: 0.85, jitter: 0 })) return; [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.15)); },
 };
 
 // ---------- Ambiente de cada escenario (muy bajito, solo durante el partido) ----------
