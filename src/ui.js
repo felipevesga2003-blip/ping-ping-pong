@@ -401,7 +401,7 @@ function showHelp(target) {
   const el = target.closest(HELP_SEL);
   const row = el && host.contains(el) ? el : null;
   const txt = helpText(host, row);
-  if (line.textContent !== txt) { line.textContent = txt; line.classList.remove('flip'); void line.offsetWidth; line.classList.add('flip'); }
+  if (line.textContent !== txt) line.textContent = txt;   // sin animación: cambia a cada paso del ratón
   host.querySelectorAll('.is-help').forEach(x => { if (x !== row) x.classList.remove('is-help'); });
   if (row && (row.matches('.set-row, .opt-row, .up-row'))) row.classList.add('is-help');
 }

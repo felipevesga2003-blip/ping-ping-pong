@@ -1655,6 +1655,8 @@ requestAnimationFrame(frame);
   setTimeout(() => {
     const ld = document.getElementById('loader'); if (!ld) return;
     ld.classList.add('done'); clearInterval(window.__pppTips);
+    // la entrada del menú (logo, escalera, marco) se ve una vez; al volver de un partido el menú ya está
+    setTimeout(() => $('menu').classList.add('seen'), 1200);
     setTimeout(() => ld.remove(), 800);
     if (!PR.named && !DEBUG) openProfile(true);
   }, wait);
