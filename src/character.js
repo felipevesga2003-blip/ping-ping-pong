@@ -160,10 +160,12 @@ const FOOT = 0.1;   // altura del cuerpo sobre el suelo (las zapatillas van deba
 function profileR(s, R, belly) {
   return R * Math.pow(Math.max(0, Math.sin(Math.PI * s)), 0.42) * (1 - 0.12 * s + belly * Math.exp(-(((s - 0.3) / 0.2) ** 2)));
 }
-function lathe(H, R, belly, { t = 0, s0 = 0, s1 = 1, extra = 0, n = 40, phi0 = 0, phiLen = Math.PI * 2, seg = 44 } = {}) {
+function lathe(H, R, belly, { t = 0, s0 = 0, s1 = 1, extra = 0, n = 48, phi0 = 0, phiLen = Math.PI * 2, seg = 48 } = {}) {
   const pts = [];
   for (let i = 0; i <= n; i++) {
-    const s = s0 + (s1 - s0) * (i / n);
+    // reparto en coseno: más puntos cerca de los polos, donde la curva cambia deprisa
+    const u = (s0 === 0 || s1 === 1) ? 0.5 - 0.5 * Math.cos(Math.PI * i / n) : i / n;
+    const s = s0 + (s1 - s0) * u;
     const pole = (s0 === 0 && i === 0) || (s1 === 1 && i === n);
     const r = pole ? 0.0001 : profileR(s, R, belly) + t + extra;
     const full = s0 === 0 && s1 === 1;
@@ -219,6 +221,20 @@ function patternTex(kind, base, accent) {
   }
 }
 
+// Brillo de borde escalonado (rim light cartoon): un filo de luz en el contorno que despega al personaje del fondo.
+// Se aplica a las copias propias de cada personaje: los escenarios (que comparten la caché de toon()) no cambian.
+function rimify(m) {
+  if (!m || !m.isMeshToonMaterial || m.userData.rim) return m;
+  m.userData.rim = true;
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      float rimF = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);   // vViewPosition ya apunta hacia la cámara
+      outgoingLight += vec3(1.0, 0.97, 0.9) * smoothstep(0.66, 0.74, rimF) * 0.16;
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'rim';
+  return m;
+}
 export function createCharacter(lookIn, { rotationY = 0, referee = false } = {}) {
   const look = { ...DEFAULT_LOOK, ...lookIn };
   const owned = [];                                   // geometrías/materiales propios (para liberar)
@@ -298,7 +314,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
     torso.add(mesh(own(lathe(H, R, belly, { s0: shirt === 'overalls' ? 0.2 : s0, s1, extra: 0.016, n: 18 })), pat ? tmat(0, own(pat)) : toon(baseCol)));
     ring(shirt === 'overalls' ? 0.2 : s0, 0.016, darken(baseCol, 0.25));
     ring(s1, shirt === 'hoodie' ? 0.03 : 0.018, darken(baseCol, 0.25));
-    if (shirt === 'tee') { const b = ring(0.4, 0.022, lightShirt ? 0x2d2366 : 0xffffff, 0.02); b.scale.z = 0.6; }
+    if (shirt === 'tee') torso.add(mesh(own(lathe(H, R, belly, { s0: 0.385, s1: 0.418, extra: 0.02, n: 3 })), toon(lightShirt ? 0x2d2366 : 0xffffff), false));
     if (shirt === 'tank') for (const sx of [-1, 1]) {
       const strap = mesh(own(new THREE.TorusGeometry(R * 0.5, 0.025, 8, 24, Math.PI)), toon(shirtHex), false);
       strap.rotation.y = Math.PI / 2; strap.position.set(sx * R * 0.42, H * 0.5, 0); strap.scale.set(1, 0.55, 1); torso.add(strap);
@@ -451,7 +467,9 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
       eg.add(e.pupil);
       if (eyeType === 'lashes') for (let k = -1; k <= 1; k++) { const l = capsule(0.008, 0.035, INK, 0, false); l.position.set(e.sx * (0.04 + k * 0.025), er + 0.012, 0.03); l.rotation.z = -e.sx * (0.5 + k * 0.35); eg.add(l); }
     }
-    const brow = capsule(0.016, eyeType === 'cyclops' ? 0.12 : 0.07, INK, 0, false);
+    // ceja en arco (el grupo gira 90°: su «arriba» local es +x)
+    const brow = new THREE.Group(), bR = eyeType === 'cyclops' ? 0.11 : 0.075, bArc = eyeType === 'cyclops' ? 1.1 : 1.05;
+    const arc = mesh(own(new THREE.TorusGeometry(bR, 0.016, 10, 24, bArc)), toon(INK), false); arc.rotation.z = -bArc / 2; arc.position.x = -bR; brow.add(arc);
     brow.rotation.z = Math.PI / 2; brow.position.set(0, er + 0.04, 0.035); eg.add(brow); e.brow = brow;
     eyes.push(e);
   }
@@ -1068,7 +1086,7 @@ export function createCharacter(lookIn, { rotationY = 0, referee = false } = {})
   root.traverse(o => {
     if (!o.isMesh || !o.material) return;
     if (o.material === ghostArm || o.material === ghostHand || o.material === ghostLine) { fadeMats.push(o.material); return; }
-    o.material = own(o.material.clone());
+    o.material = rimify(own(o.material.clone()));   // copia propia + brillo de borde
     fadeMats.push(o.material);
   });
   for (const m of fadeMats) { m.userData.baseOpacity = m.opacity; m.userData.baseT = m.transparent; }

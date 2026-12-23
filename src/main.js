@@ -46,7 +46,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.radius = 3.5;
 Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 7, bottom: -7, near: 1, far: 26 });
-sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.012;
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;   // sin acné de sombra en ropa y cuerpos curvos
 scene.add(sun);
 
 const table = createTable(); scene.add(table);
