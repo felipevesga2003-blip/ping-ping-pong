@@ -1,3 +1,5 @@
+/* Cifras: Rammetto One (OFL) solo para 0–9; Gasoek One las tiene demasiado estrechas para el marcador */
+@font-face { font-family: "PP Cifras"; src: url("../assets/fonts/rammetto-digits.woff2") format("woff2"); unicode-range: U+0030-0039; font-display: swap; }
 /* =============================================================
    PING PING PONG — «Hinomaru»
    -------------------------------------------------------------
@@ -6,7 +8,7 @@
      negras en escalera, un gran círculo rojo, la ventana con
      marco negro por la que se ve el 3D, cintas cruzadas.
    · VOZ del manga deportivo (Ping Pong de Matsumoto, spokon):
-     Dela Gothic, katakana como segunda capa, tramas de puntos,
+     Gasoek One, katakana como segunda capa, tramas de puntos,
      selección por inversión a negro, onomatopeyas.
    El círculo rojo une las dos: es el sol (hinomaru), la bola y
    el círculo de Lissitzky.
@@ -14,8 +16,8 @@
    Reglas
    · Papel crema, tinta negra; rojo = sol y lo urgente;
      amarillo = lo elegido. Nada de gradientes, brillos ni sombras.
-   · Tipos: Dela Gothic One (rótulos), Zen Kaku Gothic (texto y
-     katakana), Jost (rotulación pequeña espaciada, constructivista).
+   · Tipos: Gasoek One (rótulos), Murecho (texto y
+     katakana), Chakra Petch (rotulación pequeña espaciada, de marcador).
    · Ángulos: −15° para la estructura, −6° para cintas y avisos.
    ============================================================= */
 :root {
@@ -32,9 +34,9 @@
 
   --sun: var(--yellow); --coral: var(--red); --coral-d: var(--red-d); --sky: var(--yellow); --pink: var(--red); --mint: var(--yellow); --cream: var(--paper);
 
-  --dela: "Dela Gothic One", "Arial Black", sans-serif;
-  --zen: "Zen Kaku Gothic New", "Segoe UI", sans-serif;
-  --jost: "Jost", "Futura", "Century Gothic", sans-serif;
+  --dela: "PP Cifras", "Gasoek One", "Arial Black", sans-serif;
+  --zen: "Murecho", "Segoe UI", sans-serif;
+  --jost: "Chakra Petch", "Futura", "Century Gothic", sans-serif;
   --font: var(--zen);
   --skew: 0deg;
   --ease: cubic-bezier(.2, .8, .25, 1);
@@ -981,3 +983,4 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 .cm-bub.r::before, .cm-bub.r::after { clip-path: polygon(0 0, 100% 0, 82% 100%); }
 .cm-bub.r::before { right: 34px; } .cm-bub.r::after { right: 42px; }
 .cm-cap.mini span { display: none; }
+.ws-intro b { margin-right: .45em; }

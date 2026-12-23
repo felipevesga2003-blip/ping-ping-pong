@@ -27,9 +27,9 @@ function bannerTexture(text, bg, fg, w = 1024, h = 128, reps = 1) {
   for (let x = -h; x < w; x += 36) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.lineTo(x + h + 14, 0); g.lineTo(x + 14, h); g.fill(); }
   const seg = w / reps;
   let size = h * 0.5;
-  g.font = `400 ${size}px "Dela Gothic One", "Arial Black", sans-serif`;
+  g.font = `400 ${size}px "PP Cifras", "Gasoek One", "Arial Black", sans-serif`;
   const tw = g.measureText(text).width;
-  if (tw > seg * 0.84) { size *= (seg * 0.84) / tw; g.font = `400 ${size}px "Dela Gothic One", "Arial Black", sans-serif`; }
+  if (tw > seg * 0.84) { size *= (seg * 0.84) / tw; g.font = `400 ${size}px "PP Cifras", "Gasoek One", "Arial Black", sans-serif`; }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   for (let i = 0; i < reps; i++) {
     const cx = seg * (i + 0.5);

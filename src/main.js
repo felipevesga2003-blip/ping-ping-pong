@@ -1402,7 +1402,7 @@ function updateCamera(dt) {
 
 // ---------- Capa 2D: anillo de timing y carga ----------
 function label(s, text, color) {
-  octx.font = '400 22px "Dela Gothic One", sans-serif'; octx.textAlign = 'center';
+  octx.font = '400 22px "PP Cifras", "Gasoek One", sans-serif'; octx.textAlign = 'center';
   octx.lineJoin = 'round'; octx.lineWidth = 7; octx.strokeStyle = '#22100F';
   octx.strokeText(text.toUpperCase(), s.x, s.y - 32);
   octx.fillStyle = color; octx.fillText(text.toUpperCase(), s.x, s.y - 32);
@@ -1660,7 +1660,8 @@ requestAnimationFrame(frame);
   }, wait);
 })();
 // Hook de depuración/pruebas:  ?debug=play  → partida con la CPU controlando al jugador
-if (document.fonts) document.fonts.ready.then(() => arena.redrawText());
+// las fuentes de los rótulos 3D (letras y cifras) se piden ya, y al llegar se repintan las texturas
+if (document.fonts) Promise.all(['400 40px "Gasoek One"', '400 40px "PP Cifras"', '700 20px "Chakra Petch"'].map(f => document.fonts.load(f, 'A0').catch(() => {}))).then(() => document.fonts.ready).then(() => arena.redrawText());
 window.__ppp = { G, scene, camera, views, THREE, startGame, toMenu, online, referee, PR, lobby, toggleStyle, settings, update, arena, renderer, openPrelobby, refreshStreak, usePower, ballView, table };
 refreshCoins();
 // Enlace de invitación: ?sala=CÓDIGO entra directamente en la sala

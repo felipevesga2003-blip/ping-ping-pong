@@ -103,11 +103,11 @@ Síntesis de dos referencias elegidas entre cuatro propuestas:
   que sangra por la esquina con el logo, el menú en **escalera de barras negras a −15°**, la **cuña roja**
   que señala la opción elegida, el 3D visto por una **ventana con marco negro** sobre papel crema y las
   **cintas cruzadas** para los puntos.
-- **Voz del manga deportivo** (*Ping Pong* de Taiyō Matsumoto, spokon): Dela Gothic One, katakana como
+- **Voz del manga deportivo** (*Ping Pong* de Taiyō Matsumoto, spokon): Gasoek One, katakana como
   segunda capa (しあい, たいせん…), tramas de puntos, selección por inversión a negro y onomatopeyas (ドン!).
 
 El círculo rojo une ambas: es el sol (hinomaru), la bola y el círculo constructivista.
-Tintas: rojo , amarillo , negro  y papel . Tipos: Dela Gothic One, Zen Kaku Gothic New y Jost.
+Tintas: rojo , amarillo , negro  y papel . Tipos: **Gasoek One** (rótulos: bloque negro de onomatopeya de manga) con cifras de **Rammetto One** (0–9 abiertos y legibles en el marcador; incluida en assets/fonts, OFL), **Murecho** (texto y katakana) y **Chakra Petch** (rotulación pequeña espaciada, de marcador deportivo). Intro del estudio: Michroma.
 Ángulos: −15° para la estructura, −6° para cintas y avisos. Sin gradientes, brillos ni sombras.
 
 ## Motor y arquitectura

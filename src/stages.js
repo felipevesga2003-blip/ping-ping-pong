@@ -112,7 +112,7 @@ function miniBean(color, s = 1) {
 //  marcador electrónico en directo, tanteador de tarjetas, fotógrafos
 //  con flashes y el techo lleno de focos.
 // =============================================================
-const HALL_FONT = '"Dela Gothic One", "Arial Black", sans-serif', HALL_JOST = '700 {s}px "Jost", "Futura", sans-serif';
+const HALL_FONT = '"PP Cifras", "Gasoek One", "Arial Black", sans-serif', HALL_JOST = '700 {s}px "Chakra Petch", "Futura", sans-serif';
 // emblema propio: sol rojo con una pala y la bola (nada de logos reales)
 function hallEmblem(g, cx, cy, r, ink = '#ffffff') {
   g.fillStyle = '#E8301F'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
@@ -465,7 +465,7 @@ function buildOlympic(g, ctx) {
   const scrTex = canvasTex(1024, 384, (c, w, h) => {
     c.fillStyle = '#10142e'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.05)';
     for (let y = 0; y < h; y += 6) c.fillRect(0, y, w, 2);
-    c.font = '400 96px "Dela Gothic One", "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '400 96px "PP Cifras", "Gasoek One", "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#ffd166'; c.fillText('JUEGOS', w / 2, h * 0.32); c.fillStyle = '#ffffff'; c.fillText('PONGLÍMPICOS', w / 2, h * 0.7);
   });
   const scr = M(new THREE.BoxGeometry(14, 5.2, 0.5), [toon(0x2a1512), toon(0x2a1512), toon(0x2a1512), toon(0x2a1512), glow(0xffffff, { map: scrTex }), toon(0x2a1512)], 22, 19, -26, g);
@@ -945,7 +945,7 @@ function buildNeon(g, ctx) {
   for (const z of [-3, 3]) for (const sx of [-1, 1]) { const tube = M(new THREE.TorusGeometry(2.2, 0.06, 6, 40), glow(sx > 0 ? 0x3df2ff : 0xff3df2), sx * 9.5, 3.2, z, g); tube.rotation.y = Math.PI / 2; arcs.push(tube); }
   // rótulo
   const sTex = canvasTex(1024, 256, (c, w, h) => {
-    c.font = '400 130px "Dela Gothic One", "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '400 130px "PP Cifras", "Gasoek One", "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.shadowColor = '#ff3df2'; c.shadowBlur = 30; c.lineWidth = 10; c.strokeStyle = '#ff7af6'; c.strokeText('PONG CLUB', w / 2, h / 2);
     c.shadowBlur = 0; c.fillStyle = '#ffe6fd'; c.fillText('PONG CLUB', w / 2, h / 2);
   });
@@ -1279,12 +1279,12 @@ function buildWarehouse(g) {
   // grafiti en la pared del fondo
   const graf = canvasTex(1024, 384, (c, w, h) => {
     c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.font = `400 170px "Dela Gothic One", "Arial Black", sans-serif`;
+    c.font = `400 170px "PP Cifras", "Gasoek One", "Arial Black", sans-serif`;
     c.save(); c.translate(w * 0.5, h * 0.52); c.rotate(-0.08);
     c.lineWidth = 26; c.strokeStyle = '#111'; c.strokeText('PONG', 0, 0);
     c.fillStyle = '#ffc629'; c.fillText('PONG', 0, 0);
     c.lineWidth = 6; c.strokeStyle = '#E8301F'; c.strokeText('PONG', 0, 0); c.restore();
-    c.font = `400 44px "Dela Gothic One", sans-serif`; c.fillStyle = '#5ec6ea'; c.save(); c.translate(w * 0.82, h * 0.18); c.rotate(0.12); c.fillText('LA BODEGA', 0, 0); c.restore();
+    c.font = `400 44px "PP Cifras", "Gasoek One", sans-serif`; c.fillStyle = '#5ec6ea'; c.save(); c.translate(w * 0.82, h * 0.18); c.rotate(0.12); c.fillText('LA BODEGA', 0, 0); c.restore();
     c.strokeStyle = '#ff5fb2'; c.lineWidth = 9; c.beginPath(); c.arc(w * 0.13, h * 0.6, 60, 0, TAU); c.stroke();
     c.fillStyle = '#E8301F'; c.beginPath(); c.arc(w * 0.13, h * 0.6, 34, 0, TAU); c.fill();
   });
@@ -1360,7 +1360,7 @@ function poster(g, w, h, x, y, z, ry, draw, px = 512) {
   const t = canvasTex(px, Math.round(px * h / w), (c, W, H) => draw(c, W, H));
   const m = M(new THREE.PlaneGeometry(w, h), glow(0xffffff, { map: t }), x, y, z, g); m.rotation.y = ry; return m;
 }
-const FONT = '"Dela Gothic One", "Arial Black", sans-serif';
+const FONT = '"PP Cifras", "Gasoek One", "Arial Black", sans-serif';
 function walls(g, W, D, H, mat, back = true) {
   M(new THREE.BoxGeometry(W, H, 0.3), mat, 0, H / 2, -D / 2, g);
   if (back) M(new THREE.BoxGeometry(W, H, 0.3), mat, 0, H / 2, D / 2, g);
