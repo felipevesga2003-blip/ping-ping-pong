@@ -1147,3 +1147,20 @@ body.nocursor, body.nocursor * { cursor: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* =============================================================
+   RETRANSMISIÓN — franjas de cine y rótulo de la repetición
+   ============================================================= */
+#replay { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.rp-bar { position: absolute; left: 0; right: 0; height: 9vh; background: var(--ink); transition: transform .24s var(--out, ease-out); }
+.rp-bar.t { top: 0; transform: translateY(-100%); }
+.rp-bar.b { bottom: 0; transform: translateY(100%); }
+.rp-tag { position: absolute; top: calc(4.5vh - 17px); left: 4vw; display: flex; align-items: center; gap: 10px; color: var(--paper); opacity: 0; transition: opacity .2s .1s; }
+.rp-tag i { width: 12px; height: 12px; border-radius: 50%; background: var(--red); animation: pulse 1.6s infinite; }
+.rp-tag b { font: 400 26px/1 var(--dela); text-transform: uppercase; letter-spacing: .02em; }
+.rp-tag span { font: 900 13px var(--zen); color: var(--yellow); }
+.rp-skip { position: absolute; bottom: calc(4.5vh - 8px); right: 4vw; font: 700 11px var(--jost); letter-spacing: .24em; text-transform: uppercase; color: var(--paper-2); opacity: 0; transition: opacity .2s .1s; }
+body.replaying .rp-bar { transform: none; }
+body.replaying .rp-tag, body.replaying .rp-skip { opacity: 1; }
+body.replaying #hint, body.replaying #controls, body.replaying #streak, body.replaying #powTags, body.replaying #turnMark, body.replaying #banner, body.replaying #pauseBtn { visibility: hidden; }
+body.tvshot #hint, body.tvshot #controls, body.tvshot #turnMark { visibility: hidden; }

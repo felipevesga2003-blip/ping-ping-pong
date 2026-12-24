@@ -122,6 +122,7 @@ export function createArena(scene, lights) {
   function update(t, dt, ball) {
     for (let i = 0; i < N; i++) {
       const f = fans[i];
+      if (f.waveT !== undefined && (f.waveT -= dt) <= 0) { f.hype = Math.max(f.hype, 0.6); f.waveT = undefined; }   // la ola llega a este espectador
       f.hype = Math.max(0, f.hype - dt); f.mood = Math.max(0, f.mood - dt);
       const jump = f.hype > 0 ? Math.abs(Math.sin(t * 9 + f.phase)) * 0.32 : Math.abs(Math.sin(t * f.speed + f.phase)) * 0.025;
       const slump = f.mood > 0 ? -0.06 : 0;
@@ -221,6 +222,10 @@ export function createArena(scene, lights) {
         else if (Math.random() < strength) f.mood = 1.4 + Math.random() * 0.6;
       }
       if (stageCtx.hype) stageCtx.hype(strength);
+    },
+    // la ola: recorre un lateral de fondo a fondo y vuelve por el otro
+    wave(dur = 3.2) {
+      for (const f of fans) { const u = (f.z - Z0) / (Z1 - Z0); f.waveT = (f.side === 0 ? u : 1 + (1 - u)) * dur / 2 + (f.y - 0.38) * 0.05; }
     },
     hype(strength = 0.4) { for (const f of fans) if (Math.random() < strength) f.hype = 0.8 + Math.random() * 0.5; if (stageCtx.hype) stageCtx.hype(strength * 0.6); },
   };

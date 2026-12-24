@@ -14,7 +14,7 @@ import { createOnline } from './online.js';
 import { createArena } from './arena.js';
 import { createReferee } from './referee.js';
 import { createFX } from './fx.js';
-import { initAudio, SFX, toggleMute, isMuted, setSfxEnabled, setMusicVolume, setSfxVolume, setAmbient } from './audio.js';
+import { initAudio, SFX, toggleMute, isMuted, setSfxEnabled, setMusicVolume, setSfxVolume, setAmbient, startCrowd, stopCrowd, setCrowdTension } from './audio.js';
 import { createMenu, renderControls, CONTROLS, setPadHints, setThumbProvider, OUTFIT_THUMBS } from './ui.js';
 import { P as PR, sanitizeLook, boosts, padStats, matchReward, recordMatch, setNamed, isOwned, save as saveProgress, charLevel } from './progress.js';
 import { createWorkshop, coinHTML } from './workshop.js';
@@ -86,7 +86,7 @@ const ballPos = new THREE.Vector3();
 const tmpV = new THREE.Vector3();
 
 // ---------- Ajustes ----------
-const settings = { diff: 1, target: 11, assist: 1, mode: '1v1', bestOf: 1, visibility: 'private', stage: 'hall', control: 'classic', realism: 'arcade', zoom: 0.55, music: 0.3, sfx: 0.8, quality: 'high', aids: 1, showControls: 1, fov: 66, dynFov: 1 };
+const settings = { replays: 1, diff: 1, target: 11, assist: 1, mode: '1v1', bestOf: 1, visibility: 'private', stage: 'hall', control: 'classic', realism: 'arcade', zoom: 0.55, music: 0.3, sfx: 0.8, quality: 'high', aids: 1, showControls: 1, fov: 66, dynFov: 1 };
 // El modo realista obliga a jugar con mano libre (sin tocar la preferencia guardada del jugador)
 let matchReal = false;
 // Ayudas visuales: en Realista empiezan apagadas en cada partido (más inmersivo) y la V las enciende/apaga
@@ -188,7 +188,7 @@ function startGame() {
   matchReal = settings.realism === 'real';
   enterGame(); show('netTag', false);
   roster = cpuRoster(settings.mode);
-  arena.setStage(resolveStage(settings.stage, arena.stage)); setAmbient(arena.stage);
+  arena.setStage(resolveStage(settings.stage, arena.stage)); setAmbient(arena.stage); crowdFor(arena.stage);
   buildViews();
   newMatch(false, { mode: settings.mode, bestOf: +settings.bestOf, target: +settings.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
   realAids = false; showRealTag(); if (matchReal) camZoom = 0;   // el realista arranca en 1ª persona y sin ayudas
@@ -196,7 +196,7 @@ function startGame() {
 function toMenu(keepRoom = false) {
   const fromStory = storyRun; storyRun = null;
   const wasOnline = G.online;
-  screen = 'menu'; setSfxEnabled(false); setAmbient(null);
+  screen = 'menu'; setSfxEnabled(false); setAmbient(null); stopCrowd(); endReplay(); tvShot = null;
   matchReal = false; G.control = settings.control;
   show('menu', true); show('over', false); show('pause', false); show('hud', false); show('netTag', false);
   if (wasOnline && !keepRoom) { online.send({ t: 'bye' }); online.leave(); }
@@ -300,7 +300,7 @@ function startStory(i) {
   enterGame(); show('netTag', false);
   const me = { look: settings.look, ctrl: 'human', storyLook: cast.p }, foe = l => ({ look: l, ctrl: 'ai', story: true });
   roster = s.doubles ? [me, foe(s.rival), foe(cast.k), foe(s.rival2)] : [me, foe(s.rival)];
-  arena.setStage(s.stage); setAmbient(arena.stage);
+  arena.setStage(s.stage); setAmbient(arena.stage); crowdFor(arena.stage);
   buildViews();
   G.diff = s.diff;
   newMatch(false, { mode: s.doubles ? '2v2' : '1v1', bestOf: s.bestOf, target: s.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
@@ -394,7 +394,7 @@ function startOnline(m) {
   const cfg = m.cfg, n = cfg.mode === '2v2' ? 4 : 2, g = online.S.slot;
   matchReal = cfg.realism === 'real';
   G.control = matchReal ? 'free' : settings.control; setControl(G.control); renderControls(ctrlKey());
-  arena.setStage(stageById(cfg.stage).id); setAmbient(arena.stage);
+  arena.setStage(stageById(cfg.stage).id); setAmbient(arena.stage); crowdFor(arena.stage);
   roster = [];
   for (let li = 0; li < n; li++) {
     const s = globalOf(li), p = m.players.find(x => x.slot === s) || { look: CPU_LOOKS[0], bot: true };
@@ -906,8 +906,15 @@ onEvent((type, d) => {
     return;
   }
   if (type === 'serve') {
-    refreshHUD();
+    refreshHUD(); REC.length = 0; lastHitSmash = false;
     if (G.demo) { hint(''); return; }
+    const kp = keyPoint(), scr = G.score, deuce = scr[0] === scr[1] && scr[0] >= G.target - 1;
+    if (kp || deuce) setTimeout(() => {
+      if (kp) banner(kp.match ? 'Punto de partido' : 'Punto de juego', kp.team === 0 ? (G.chars.length === 4 ? 'Para tu equipo' : 'Para ti') : 'Para ' + teamName(1), '#ffc93c');
+      else banner('Iguales', 'Hay que ganar por dos', '#ffc93c');
+    }, 30);
+    if ((kp || deuce) && waveGame !== G.gameNo && !stageById(arena.stage).bare) { waveGame = G.gameNo; arena.wave(); }
+    if (kp && tvAllowed()) { tvShot = { who: G.server, t: 1.15 }; camSnap = true; }
     const sc = G.chars[G.server];
     if (G.server === 0) {
       banner('Tu saque', free() ? 'Golpea la bola con la pala' : 'Haz clic para sacar', '#4da8ff');
@@ -929,6 +936,8 @@ onEvent((type, d) => {
     return;
   }
   if (type === 'hit') {
+    lastHitSmash = !!d.smash;
+    if (!G.demo && G.rally >= 8 && G.rally % 4 === 0 && G.rally % 10 !== 0) { SFX.ooh(); arena.hype(0.15); }
     // Online: mi golpe lo decido yo y se lo envío al rival (estado exacto de la bola)
     if (G.online && !d.remote && G.chars[d.c] && !G.chars[d.c].remote) {
       netSend({ t: 'hit', b: ballSnapshot(), kind: G.ball.kind, rally: G.rally,
@@ -966,12 +975,17 @@ onEvent((type, d) => {
   }
   if (type === 'bounce') {
     if (d.type === P.EV_TABLE) { SFX.table(d.v); fx.ring(tmpV.set(d.x, C.TABLE_H + 0.004, d.z), 0xffffff, 0.22, true, 0.4); }
-    else if (d.type === P.EV_NET) SFX.net();
+    else if (d.type === P.EV_NET) { SFX.net(); if (!G.demo && G.phase === 'rally' && G.rally > 0) SFX.gasp(); }
+    if (d.type === P.EV_TABLE && !G.demo && G.phase === 'rally' && (Math.abs(d.x) > C.HALF_W - 0.04 || Math.abs(d.z) > C.HALF_L - 0.05)) SFX.gasp();
     else SFX.floor(d.v);
     return;
   }
   if (type === 'point') {
     if (!G.demo) camPoint = 1;   // leve acercamiento al cerrar el punto
+    // cierre de juego o de partido: plano corto del ganador; jugada destacada: repetición (no online)
+    const closing = d.gameWon !== undefined || G.winner >= 0;
+    if (closing && tvAllowed()) { tvShot = { who: d.winner === 0 ? 0 : 1, t: 1.3 }; camSnap = true; }
+    if (!G.demo && !G.online && +settings.replays && (G.rally >= 8 || (lastHitSmash && G.rally >= 3) || (closing && G.rally >= 4))) pendingReplay = time + (closing ? 1.45 : 1.0);
     referee.onPoint(d.winner, G.rally);
     if (storyRun) storyRun.pts[d.winner]++;
     if (G.online && d.auth) netSend({ t: 'pt', w: d.winner, reason: d.reason, score: d.score, games: d.games });
@@ -1057,6 +1071,7 @@ addEventListener('pointermove', e => {
 const app = $('app');
 app.addEventListener('pointerdown', e => {
   initAudio();
+  if (replay) { endReplay(); return; }
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true;
   if (screen !== 'game' || e.pointerType === 'touch') return;
   if (free()) { G.hand.rollTarget = e.button === 2 ? 1 : -1; return; }
@@ -1086,6 +1101,7 @@ if (matchMedia('(pointer: coarse)').matches) { $('touch').classList.remove('hidd
 const ACT_TOP = ['Space', 'KeyJ'], ACT_BACK = ['KeyK', 'ShiftLeft', 'ShiftRight'];
 addEventListener('keydown', e => {
   initAudio();
+  if (replay) { e.preventDefault(); endReplay(); return; }
   if (profileOpen) { if (e.code === 'Enter') { e.preventDefault(); saveProfile(); } else if (e.code === 'Escape') closeProfile(); return; }
   if (settingsOpen) { if (e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); openSettings(false); } return; }
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter' || e.code === 'Escape') e.target.blur(); return; }
@@ -1298,6 +1314,7 @@ function padFrame(dt) {
   if (pad.touched() && !padActive) { setPadActive(true); initAudio(); lastLayer = null; padWake = true; }
   if (padWake) { if (!pad.touched() && !pad.axes.some(Boolean) && ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9].some(pad.held)) padWake = false; else { const l = uiLayer(); if (l !== lastLayer) { lastLayer = l; if (l) setGp(gpDefault(l, focusables(l))); } return; } }
   if (!padActive) return;
+  if (replay && (pad.down(BTN.A) || pad.down(BTN.B) || pad.down(BTN.START))) { endReplay(); return; }
   const layer = uiLayer();
   $('gpTag').classList.toggle('on', !!layer && !profileOpen);
   if (layer !== lastLayer) {
@@ -1334,16 +1351,90 @@ addEventListener('wheel', e => {
   tag.classList.add('on'); camTagTimer = 1.2;
 }, { passive: false });
 
+// =============================================================
+//  RETRANSMISIÓN — repeticiones, planos de TV y público que sigue la tensión
+// =============================================================
+// Se graba cada fotograma del punto (bola + estado de cada personaje). En los puntos que lo merecen
+// (peloteo largo, smash ganador, cierre de juego) se repite a cámara lenta con dos planos de TV.
+const REC = [];
+let replay = null, tvShot = null, camSnap = false, pendingReplay = null, lastHitSmash = false, waveGame = -1, crowdLvl = -1;
+function crowdFor(id) {
+  if (id === 'park' || id === 'warehouse') return stopCrowd();
+  startCrowd(stageById(id).bare ? 'small' : 'big');
+}
+function recFrame() {
+  if (G.demo || screen !== 'game' || replay || (G.phase !== 'rally' && G.phase !== 'point')) return;
+  const b = G.ball;
+  REC.push({ t: time, bx: b.x, by: b.y, bz: b.z, vis: !!b.live, sp: Math.hypot(b.vx, b.vy, b.vz),
+    c: G.chars.map(c => ({ x: c.x, z: c.z, vx: c.vx, vz: c.vz, swing: c.swing, swingType: c.swingType, backhand: c.backhand, charging: c.charging, charge: c.charge,
+      chargeType: c.chargeType, mood: c.mood, celebrate: c.celebrate, focus: c.focus, emote: c.emote ? { ...c.emote } : null, fh: c.freeHand ? { ...c.freeHand } : null })) });
+  if (REC.length > 900) REC.shift();
+}
+function startReplay() {
+  pendingReplay = null;
+  if (REC.length < 30) return;
+  const end = REC[REC.length - 1].t, i0 = Math.max(0, REC.findIndex(f => f.t >= end - 4.4));
+  const frames = REC.slice(i0);
+  replay = { frames, t: frames[0].t, t0: frames[0].t, t1: frames[frames.length - 1].t, speed: 0.5, i: 0, cut: -1, vis: true, sp: 0, proxies: G.chars.map(c => Object.create(c)) };
+  tvShot = null; camSnap = true;
+  document.body.classList.add('replaying'); hint('');
+  fx.clearTrail();
+}
+function endReplay() {
+  if (!replay) return;
+  replay = null; camSnap = true; REC.length = 0;
+  document.body.classList.remove('replaying');
+  fx.clearTrail();
+}
+function applyReplay(dt) {
+  const r = replay; r.t += dt * r.speed;
+  if (r.t >= r.t1) { endReplay(); return false; }
+  while (r.i < r.frames.length - 2 && r.frames[r.i + 1].t <= r.t) r.i++;
+  const a = r.frames[r.i], n = r.frames[r.i + 1] || a, k = n.t > a.t ? Math.min(1, Math.max(0, (r.t - a.t) / (n.t - a.t))) : 0;
+  ballPos.set(a.bx + (n.bx - a.bx) * k, a.by + (n.by - a.by) * k, a.bz + (n.bz - a.bz) * k);
+  r.vis = a.vis; r.sp = a.sp;
+  a.c.forEach((st, j) => {
+    const p = r.proxies[j], nx = n.c[j] || st; if (!p) return;
+    Object.assign(p, st); p.x = st.x + (nx.x - st.x) * k; p.z = st.z + (nx.z - st.z) * k; p.freeHand = st.fh;
+  });
+  return true;
+}
+// ¿alguien tiene punto de juego / de partido en el saque que empieza?
+function keyPoint() {
+  if (G.demo) return null;
+  const tg = G.target, sc = G.score, need = Math.floor((G.bestOf || 1) / 2);
+  for (const t of [0, 1]) if (sc[t] + 1 >= tg && sc[t] + 1 - sc[1 - t] >= 2) return { team: t, match: G.games[t] === need };
+  return null;
+}
+const tvAllowed = () => !G.demo && screen === 'game' && camZoom >= FP_ZOOM && !replay;
+// tensión del público: silencio en el saque, crece con el peloteo, estalla en el punto
+function crowdTension() {
+  if (screen !== 'game' || G.demo) return;
+  const lvl = replay ? 0.45 : G.phase === 'serve' ? (G.count > 0 ? 0.28 : 0.1) : G.phase === 'rally' ? 0.3 + Math.min(0.55, G.rally * 0.045) : G.phase === 'point' ? 0.85 : 0.3;
+  if (Math.abs(lvl - crowdLvl) > 0.02) { crowdLvl = lvl; setCrowdTension(lvl); }
+}
+
 const camPos = new THREE.Vector3(5, 3, 5), camLook = new THREE.Vector3(0, 0.8, 0);
 const camTarget = new THREE.Vector3(), lookTarget = new THREE.Vector3();
 // Dinamismo de cámara: pequeño «punch» en cada golpe, acercamiento lento durante el peloteo y al ganar el punto
 let camPunch = 0, camPoint = 0, camRally = 0, fovDyn = 0;
 function updateCamera(dt) {
-  setFP(screen !== 'menu' && !G.demo && camZoom < FP_ZOOM);
+  setFP(screen !== 'menu' && !G.demo && camZoom < FP_ZOOM && !replay && !tvShot);
   if (camTagTimer > 0 && (camTagTimer -= dt) <= 0) $('camTag').classList.remove('on');
   const aspect = innerWidth / innerHeight;
   const far = aspect < 1.3 ? 1.3 / aspect : 1;
-  if (posing()) {
+  if (replay) {
+    // Repetición: plano lateral de TV y, en la segunda mitad, a ras de mesa desde el poste de la red
+    const r = replay, u = (r.t - r.t0) / Math.max(0.01, r.t1 - r.t0), cut = u < 0.55 ? 0 : 1;
+    if (cut === 0) { camTarget.set(-3.3, 2.0, ballPos.z * 0.3); lookTarget.set(ballPos.x * 0.4, 0.8, ballPos.z * 0.75); }   // lado contrario a la silla del juez
+    else { camTarget.set(1.6, 1.05, 0.7); lookTarget.set(ballPos.x, Math.max(0.6, ballPos.y), ballPos.z); }
+    if (cut !== r.cut) { r.cut = cut; camSnap = true; }
+  } else if (tvShot) {
+    // Plano corto de TV: de frente al jugador, a la altura de la cara
+    const c = G.chars[tvShot.who] || G.chars[0], sg = c.sign || 1;
+    // contraplano desde el otro lado de la mesa, en diagonal y con tele: de cintura para arriba
+    camTarget.set(c.x + 1.5, 1.32, c.z - sg * 3.6); lookTarget.set(c.x, 0.88, c.z);
+  } else if (posing()) {
     // Vestidor: plano cercano del personaje, ligeramente desplazado para dejar sitio al panel
     // charZoom: 0 = primer plano de la cara · 1 = cuerpo entero con aire
     const p = G.chars[0], hs = settings.look.height, z = charZoom;
@@ -1374,11 +1465,12 @@ function updateCamera(dt) {
     camTarget.set(p.x * (0.6 - t * 0.25) + G.ball.x * 0.14 + 0.35 + sway, h + (far - 1) * 1.4 - dolly * 0.35, C.HALF_L + 0.55 + back + (far - 1) * 2.6 - dolly);
     lookTarget.set(p.x * 0.05 + G.ball.x * 0.11 + 0.02, 0.4 + (1 - t) * 0.2 + camPunch * 0.03, -0.4 - t * 0.45 + Math.max(-0.35, Math.min(0.2, bz * 0.12)));
   }
-  const k = 1 - Math.exp(-(posing() ? 5 : screen === 'menu' ? 1.5 : fpActive ? 10 : 4) * dt);
+  const k = 1 - Math.exp(-(replay ? 7 : tvShot ? 6 : posing() ? 5 : screen === 'menu' ? 1.5 : fpActive ? 10 : 4) * dt);
+  if (camSnap) { camPos.copy(camTarget); camLook.copy(lookTarget); camSnap = false; }   // corte de TV: sin travelling
   camPos.lerp(camTarget, k); camLook.lerp(lookTarget, k);
   camPunch *= Math.exp(-7 * dt); camPoint *= Math.exp(-1.4 * dt);
   // FOV base del ajuste (1ª persona; la cámara normal usa 20° menos)
-  const fovBase = screen === 'menu' || posing() ? (fpActive ? 66 : 46) : Math.max(50, Math.min(90, +settings.fov || 66)) - (fpActive ? 0 : 20);
+  const fovBase = replay ? 40 : tvShot ? 28 : screen === 'menu' || posing() ? (fpActive ? 66 : 46) : Math.max(50, Math.min(90, +settings.fov || 66)) - (fpActive ? 0 : 20);
   // FOV dinámico: se abre cuando la bola viene hacia mí y se cierra cuando está en el otro campo
   let dyn = 0;
   const playing = screen === 'game' && !G.demo && !posing();
@@ -1539,7 +1631,10 @@ function frame(now) {
 
   let gdt = 0;
   const pose = posing();
-  if ((screen !== 'pause' || G.online) && !pose) {
+  if (tvShot && (tvShot.t -= dt) <= 0) { tvShot = null; camSnap = true; }
+  document.body.classList.toggle('tvshot', !!tvShot);
+  if (pendingReplay !== null && time >= pendingReplay && G.phase === 'point' && !replay) startReplay();
+  if ((screen !== 'pause' || G.online) && !pose && !replay) {
     let ts = timeScale();
     if (hitstop > 0) { hitstop -= dt; ts = 0; }
     else if (slow > 0) { slow -= dt; ts *= 0.35; }
@@ -1549,6 +1644,9 @@ function frame(now) {
 
   const b = G.ball;
   ballPos.set(b.x, b.y, b.z);
+  const playingReplay = replay ? applyReplay(dt) : false;
+  if (!playingReplay) recFrame();
+  crowdTension();
   for (const c of G.chars) c.focus = G.phase === 'rally' && b.live && b.lastHitter === 1 - c.team;
   if (pose) {
     // vestidor: el frijolito se coloca y gira como en una vitrina
@@ -1562,7 +1660,8 @@ function frame(now) {
       views[0].root.rotation.y = Math.PI + rot.yaw;
     }
     views.forEach((v, i) => { if (i > 0 && v && G.chars[i]) v.sync(G.chars[i], 0, ballPos, time); });
-  } else views.forEach((v, i) => { if (v && G.chars[i]) v.sync(G.chars[i], gdt, ballPos, time); });
+  } else if (playingReplay) views.forEach((v, i) => { if (v && replay.proxies[i]) v.sync(replay.proxies[i], dt * replay.speed, ballPos, time); });
+  else views.forEach((v, i) => { if (v && G.chars[i]) v.sync(G.chars[i], gdt, ballPos, time); });
   updateBubbles(dt);
   // Bola loca: zigzag visual (máximo sobre la red, nulo en los extremos: los golpes siguen siendo justos)
   if (b.power === 'crazy' && G.phase === 'rally' && b.count === 0 && b.lastHitter >= 0) {
@@ -1576,12 +1675,12 @@ function frame(now) {
     spinQ.setFromAxisAngle(spinAxis, om * gdt * 0.2);
     ballView.quaternion.premultiply(spinQ);
   }
-  const visible = (b.live || G.phase === 'serve') && !pose;
+  const visible = playingReplay ? replay.vis : (b.live || G.phase === 'serve') && !pose;
   // Bola fantasma: desaparece a medio vuelo y reaparece al botar en tu campo (con algún destello de pista)
   const ghost = visible && b.power === 'ghost' && G.phase === 'rally' && b.count === 0 && b.sinceHit > 0.14;
   if (ghost && Math.floor(b.sinceHit * 6) !== ghostBlink) { ghostBlink = Math.floor(b.sinceHit * 6); fx.ring(ballPos, 0xcfe8ff, 0.09, false, 0.25); }
   ballView.visible = visible && !ghost;
-  const flying = visible && !ghost && G.phase !== 'serve' && Math.hypot(b.vx, b.vy, b.vz) > 1.5;
+  const flying = visible && !ghost && (playingReplay ? replay.sp > 1.5 : G.phase !== 'serve' && Math.hypot(b.vx, b.vy, b.vz) > 1.5);
   fx.trail(ballPos, aura && aura.id === b.hitId ? aura.color : b.power === 'fire' ? 0xff4d1f : b.power === 'crazy' ? 0x3ee0b0 : b.kind === 'smash' ? 0xff5a3d : b.kind === 'back' ? 0x6bc8ff : 0xffb020, flying);
   fx.ballShadow(ballPos);
   // aura del tiro perfecto: dura mientras la bola conserva el efecto (hasta el siguiente golpe)

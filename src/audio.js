@@ -96,7 +96,7 @@ function noise(dur, vol, freq, { delay = 0, attack = 0.002, q = 0.9, type = 'ban
 // japonesa para el ritmo y la interfaz (mokugyo, taiko, tsuzumi, furin, llamada de kabuki, shakuhachi).
 const SMP = {};
 const SMP_LIST = ['table1', 'table2', 'table3', 'table4', 'paddle1', 'paddle2', 'paddle3', 'paddle4', 'smash', 'smashboom', 'net', 'floor', 'whoosh', 'perfect',
-  'count', 'go', 'blip', 'select', 'coin', 'deny', 'win', 'win2', 'lose', 'fall', 'whistle', 'cheer', 'cheerbig', 'aww', 'boo'];
+  'count', 'go', 'blip', 'select', 'coin', 'deny', 'win', 'win2', 'lose', 'fall', 'whistle', 'cheer', 'cheerbig', 'aww', 'boo', 'ooh1', 'ooh2', 'gasp', 'crowdbig', 'crowdsmall'];
 function loadSamples(A) {
   const v = window.__BUILD ? '?v=' + window.__BUILD : '';
   for (const n of SMP_LIST) fetch('assets/sfx/' + n + '.mp3' + v).then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(buf => { SMP[n] = buf; }).catch(() => {});
@@ -116,6 +116,35 @@ function play(name, { vol = 1, rate = 1, delay = 0, jitter = 0.03, lp = 0 } = {}
 const lastVar = {};
 function vary(base, n) { let k; do k = 1 + Math.floor(Math.random() * n); while (n > 1 && k === lastVar[base]); lastVar[base] = k; return base + k; }
 const BIG = ['olympic', 'hall', 'village', 'colosseum'];
+
+// ---------- Público de fondo que sigue la tensión del partido ----------
+// Murmullo en bucle (grabado); su volumen lo marca el partido: silencio antes del saque,
+// crece con el peloteo y estalla al cerrar el punto. 'big' = pabellón/estadio · 'small' = sala o calle.
+const CROWD = { src: null, gain: null, kind: null, level: 0 };
+export function startCrowd(kind) {
+  const A = AU.ctx;
+  if (CROWD.kind === kind && CROWD.src) return;
+  stopCrowd();
+  if (!A || !kind) return;
+  const buf = SMP[kind === 'big' ? 'crowdbig' : 'crowdsmall'];
+  if (!buf) { setTimeout(() => { if (!CROWD.src && CROWD.want === kind) startCrowd(kind); }, 600); CROWD.want = kind; return; }
+  const src = A.createBufferSource(); src.buffer = buf; src.loop = true;
+  const g = A.createGain(); g.gain.value = 0.0001;
+  src.connect(g); g.connect(AU.sfx); src.start();
+  Object.assign(CROWD, { src, gain: g, kind, level: 0, want: kind });
+}
+export function stopCrowd() {
+  CROWD.want = null;
+  if (CROWD.src) { const { src, gain } = CROWD; gain.gain.setTargetAtTime(0.0001, AU.ctx.currentTime, 0.25); setTimeout(() => { try { src.stop(); } catch (e) { /* ya parado */ } }, 1200); }
+  Object.assign(CROWD, { src: null, gain: null, kind: null });
+}
+// level 0..1 (0 = silencio de saque, 1 = estallido); se suaviza aquí
+export function setCrowdTension(level) {
+  if (!CROWD.gain || AU.muted) return;
+  const v = (CROWD.kind === 'big' ? 0.55 : 0.4) * Math.max(0.05, Math.min(1, level));
+  CROWD.gain.gain.setTargetAtTime(v, AU.ctx.currentTime, level > CROWD.level ? 0.18 : 0.6);
+  CROWD.level = level;
+}
 
 const on = () => AU.enabled;
 export const SFX = {
@@ -140,6 +169,9 @@ export const SFX = {
   // juez: silbato, porrazo al caerse y abucheo del público
   whistle() { if (!on()) return; if (play('whistle', { vol: 0.45 })) return; for (const d of [0, 0.16]) { tone(2650, 0.13, 'square', 0.035, 2500, d); noise(0.13, 0.05, 3000, { delay: d }); } },
   fall() { if (!on()) return; if (SMP.fall) { tone(420, 0.35, 'triangle', 0.06, 90); play('fall', { vol: 0.8, delay: 0.3 }); return; } tone(420, 0.35, 'triangle', 0.1, 90); noise(0.18, 0.3, 300, { delay: 0.3 }); tone(80, 0.25, 'sine', 0.25, 40, 0.3); },
+  // «¡ooooh!» del público en los peloteos largos · grito ahogado cuando la bola roza red o borde
+  ooh() { if (!on()) return; play(vary('ooh', 2), { vol: 0.5, jitter: 0.04 }); },
+  gasp() { if (!on()) return; play('gasp', { vol: 0.45, jitter: 0.05 }); },
   boo() { if (!on()) return; if (play('boo', { vol: 0.45 })) return; noise(1.1, 0.15, 400, { attack: 0.2, q: 0.6 }); tone(180, 0.9, 'sawtooth', 0.025, 140); },
   blip() { if (play('blip', { vol: 0.4, jitter: 0.08 })) return; tone(880, 0.035, 'triangle', 0.07, 1100); },
   // tienda: moneda al comprar / ganar y "no llega" al faltar Pongcoins

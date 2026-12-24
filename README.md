@@ -39,6 +39,11 @@ Azotea de un rascacielos · Base Lunar · Polo Norte (pingüinos y auroras) · F
 Coliseo Romano (anillo de arcos con su tramo derrumbado, palco imperial, velario; el juez es el César).
 En online manda el escenario del anfitrión.
 
+### Retransmisión
+- **Repeticiones** a cámara lenta de las jugadas destacadas (peloteo de 8+ golpes, smash ganador, cierre de juego), con dos planos de TV: lateral y a ras de mesa. Se saltan con cualquier tecla, clic o botón; se pueden desactivar en Ajustes. No hay repeticiones online (los dos jugadores irían desacompasados).
+- **Planos de TV**: contraplano del sacador en los puntos de juego/partido y del ganador al cerrar un juego (solo en 3ª persona).
+- **Público vivo**: murmullo grabado que se apaga antes del saque y crece con el peloteo, «¡ooooh!» en los peloteos largos, grito ahogado cuando la bola roza red o borde, y **la ola** en el primer punto decisivo de cada juego.
+
 ### Rachas
 3, 5 o 7 puntos seguidos te dan un poder que activas cuando quieras con **F** (también Q/E en clásico, **B** en el mando o tocando la tarjeta). Dura 2–3 puntos:
 - ×3: **Mareo** (al rival le da vueltas la cabeza y le baila el brazo) · **Bola fantasma** (invisible a medio vuelo)
@@ -146,4 +151,4 @@ Depuración: `?debug=play&ff=6` (CPU vs CPU con avance rápido) · `?debug=bot&h
 ## Sonido
 Concepto: **foley real de tenis de mesa + percusión japonesa**, a juego con la identidad Hinomaru. Botes y golpes recortados de un mismo peloteo real (4 variantes de cada, nunca dos iguales seguidas y con ligera variación de tono); la madera y la percusión japonesa marcan el ritmo y la interfaz: mokugyo al elegir, taiko en la cuenta atrás, tsuzumi en los golpes perfectos, furin (campanilla de viento) en las monedas, llamada de kabuki + taiko al ganar y shakuhachi al perder.
 
-Créditos (Freesound): table tennis rally — Chilsville (CC0) · ping pong ball hit — michorvath (CC0) · Ping Pong Ball Single Hit — **EminYILDIRIM (CC-BY 4.0)** · table_tennis_ball_bump — **reinsamba (CC-BY)** · TAIKO DRUM 001 — **sandyrb (CC-BY)** · Taiko Rim y Tsuzumi — **klemmy (CC-BY)** · taiko — Anuj_Shrestha1 (CC0) · Mokugyo — jonopodmore (CC0) · Wooden Blocks — NearTheAtmoshphere (CC0) · Wood Block UI Click — SignatureSoundsOrg (CC0) · kabuki — Kloudkicker1 (CC0) · Furin japanese wind chime — ayustat2001 (CC0) · shakuhachi attack — PhonosUPF (CC0) · swoosh bamboo — Evan_McLoud (CC0) · Referee whistle — Rosa-Orenes256 (CC0) · Small Crowd Applause with cheer — **AudioSea (CC-BY)** · gymnasium applause and cheers — **xtrgamr (CC-BY)** · aww — phmiller42 (CC0) · Crowd Boo — Nox_Sound (CC0).
+Créditos (Freesound): table tennis rally — Chilsville (CC0) · ping pong ball hit — michorvath (CC0) · Ping Pong Ball Single Hit — **EminYILDIRIM (CC-BY 4.0)** · table_tennis_ball_bump — **reinsamba (CC-BY)** · TAIKO DRUM 001 — **sandyrb (CC-BY)** · Taiko Rim y Tsuzumi — **klemmy (CC-BY)** · taiko — Anuj_Shrestha1 (CC0) · Mokugyo — jonopodmore (CC0) · Wooden Blocks — NearTheAtmoshphere (CC0) · Wood Block UI Click — SignatureSoundsOrg (CC0) · kabuki — Kloudkicker1 (CC0) · Furin japanese wind chime — ayustat2001 (CC0) · shakuhachi attack — PhonosUPF (CC0) · swoosh bamboo — Evan_McLoud (CC0) · Referee whistle — Rosa-Orenes256 (CC0) · Small Crowd Applause with cheer — **AudioSea (CC-BY)** · gymnasium applause and cheers — **xtrgamr (CC-BY)** · aww — phmiller42 (CC0) · Crowd Boo — Nox_Sound (CC0) · Crowd Ooohs and Ahhhs — noah0189 (CC0) · Crowd Gasping — ShangusBurger (CC0) · Large crowd far away — eguobyte (CC0) · Small Crowd Walla — IENBA (CC0).
