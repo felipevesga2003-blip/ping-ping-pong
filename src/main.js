@@ -19,6 +19,8 @@ import { createMenu, renderControls, CONTROLS, setPadHints, setThumbProvider, OU
 import { P as PR, sanitizeLook, boosts, padStats, matchReward, recordMatch, setNamed, isOwned, save as saveProgress, charLevel } from './progress.js';
 import { createWorkshop, coinHTML } from './workshop.js';
 import { createLobby } from './lobby.js';
+import { CUPS, ROUNDS, tour, trophies, newTour, matchSpec, reportMatch, createTourScreen } from './tour.js';
+import { challenges, dailyEvent, msToReset, ALL_BONUS } from './daily.js';
 import { createStory, playComic, castOf, protaLook, chapterOf, CHAPTERS, starsFor, recordStory, STORY, cleared as storyCleared, totalStars, nextStop as storyNext } from './story.js';
 
 const $ = id => document.getElementById(id);
@@ -78,7 +80,8 @@ addEventListener('resize', resize); resize();
 
 // ---------- Estado de presentación ----------
 let screen = 'menu';
-let storyRun = null;   // partido del modo historia en curso: { i, pts, goto }
+let storyRun = null;
+let tourRun = null;    // partido de torneo en curso: { round, show }   // partido del modo historia en curso: { i, pts, goto }
 let menuPane = 'play';
 const posing = () => screen === 'menu' && menuPane === 'char';   // vestidor: demo en pausa, cámara cercana
 let shake = 0, hitstop = 0, slow = 0, time = 0;
@@ -185,6 +188,7 @@ function enterGame() {
 }
 function startGame() {
   if (storyRun) return startStory(storyRun.i);
+  if (tourRun) return startTourMatch();
   matchReal = settings.realism === 'real';
   enterGame(); show('netTag', false);
   roster = cpuRoster(settings.mode);
@@ -195,6 +199,7 @@ function startGame() {
 }
 function toMenu(keepRoom = false) {
   const fromStory = storyRun; storyRun = null;
+  const fromTour = tourRun; tourRun = null;
   const wasOnline = G.online;
   screen = 'menu'; setSfxEnabled(false); setAmbient(null); stopCrowd(); endReplay(); tvShot = null;
   matchReal = false; G.control = settings.control;
@@ -205,6 +210,8 @@ function toMenu(keepRoom = false) {
   roster = demoRoster(); buildViews();
   menu.refresh(); refreshStoryPane();
   if (fromStory) story.open(fromStory.goto ?? fromStory.i);
+  renderPlayTab();
+  if (fromTour && fromTour.show) tourScreen.open();
 }
 function setPause(on) {
   if (screen === 'menu' || (G.phase === 'over' && on)) return;
@@ -262,7 +269,7 @@ $('plStages').addEventListener('click', e => {
   renderStages();
 });
 const prelobbyOpen = () => !$('prelobby').classList.contains('hidden');
-function prelobbyGo() { storyRun = null; show('prelobby', false); if (plFor === 'online') online.host(); else startGame(); }
+function prelobbyGo() { storyRun = null; tourRun = null; show('prelobby', false); if (plFor === 'online') online.host(); else startGame(); }
 $('plGo').onclick = prelobbyGo;
 
 // ---------- Modo historia: «Del parque al oro» ----------
@@ -338,6 +345,77 @@ function refreshStoryPane() {
   $('spBar').style.width = (done / STORY.length * 100) + '%';
 }
 $('spOpen').onclick = () => openStory();
+
+// ---------- Jugar: pestañas Rápido · Torneo · Desafíos ----------
+let playTab = 'quick', cupSel = 'bronze';
+const DIFF_N = ['Fácil', 'Normal', 'Difícil', 'Pro'];
+const trophySvg = col => `<svg class="cup-ico" viewBox="0 0 64 64" style="--cup:${col}"><path d="M18 8h28v10c0 10-6 17-14 17S18 28 18 18z"/><path d="M18 12H8c0 9 5 13 11 13M46 12h10c0 9-5 13-11 13" fill="none"/><path d="M28 35h8v9h-8zM20 52h24v6H20zM24 44h16v8H24z"/></svg>`;
+function renderPlayTab() {
+  document.querySelectorAll('#playTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === playTab));
+  document.querySelectorAll('.play-body').forEach(b => b.classList.toggle('hidden', b.dataset.b !== playTab));
+  $('playTitle').textContent = playTab === 'tour' ? 'Torneo' : playTab === 'daily' ? 'Desafíos del día' : 'Partido rápido';
+  const ch = challenges();
+  $('dailyDot').classList.toggle('on', ch.some(c => !c.done));
+  if (playTab === 'tour') {
+    const t = tour(), tr = trophies();
+    if (t) {
+      const sp = matchSpec(t), c = CUPS[t.cup];
+      $('playTour').innerHTML = `<div class="tr-live">${trophySvg(c.color)}<div><span>Torneo en curso</span><b>${c.name} · ${ROUNDS[t.round]}</b><em>contra ${t.players[sp.opp].look.name} · ${DIFF_N[sp.diff]}</em></div></div>
+        <button class="cta" id="tourCta"><span class="cta-txt">Ver el cuadro</span><kbd>Enter</kbd></button>`;
+    } else {
+      $('playTour').innerHTML = `<div class="up-list cup-list">${Object.entries(CUPS).map(([id, c]) => `<button class="up-row cup-row${cupSel === id ? ' sel' : ''}" data-cup="${id}" data-help="${c.name}: 8 jugadores · ${DIFF_N[c.diffs[0]]} en cuartos, ${DIFF_N[c.diffs[2]]} en la final · campeón +${c.prize[3]} Pongcoins">
+          ${trophySvg(c.color)}<b class="up-name">${c.name}</b><span class="cup-diff">${DIFF_N[c.diffs[0]]} → ${DIFF_N[c.diffs[2]]}</span><u class="up-val">+${c.prize[3]}</u><span class="cup-count${tr[id] ? ' on' : ''}">×${tr[id]}</span></button>`).join('')}</div>
+        <button class="cta" id="tourCta"><span class="cta-txt">Inscribirse</span><kbd>Enter</kbd></button>`;
+    }
+    $('tourCta').onclick = tourCta;
+  }
+  if (playTab === 'daily') {
+    const ms = msToReset(), hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60;
+    $('playDaily').innerHTML = `<div class="up-list">${ch.map(c => `<div class="up-row dl-row${c.done ? ' done' : ''}">
+        <span class="dl-check">${c.done ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
+        <b class="dl-text">${c.text}</b><span class="dl-bar"><i style="width:${(c.prog / c.n) * 100}%"></i></span><span class="dl-n">${c.prog}/${c.n}</span><span class="dl-coin">+${c.reward}</span></div>`).join('')}</div>
+      <p class="dl-foot"><span>Nuevos desafíos en ${hh} h ${mm} min</span><span>Los tres: +${ALL_BONUS} extra</span></p>`;
+  }
+}
+$('playTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; playTab = b.dataset.t; SFX.blip(); renderPlayTab(); });
+$('playTour').addEventListener('click', e => { const r = e.target.closest('.cup-row'); if (r) { cupSel = r.dataset.cup; SFX.blip(); renderPlayTab(); } });
+function tourCta() { initAudio(); SFX.select(); if (!tour()) newTour(cupSel); tourScreen.open(); }
+const tourScreen = createTourScreen({
+  onPlay: () => startTourMatch(),
+  onClose: () => { SFX.blip(); renderPlayTab(); },
+  blip: () => SFX.blip(),
+  me: () => playLook(),
+});
+function startTourMatch() {
+  const t = tour(); if (!t) return;
+  const sp = matchSpec(t), opp = t.players[sp.opp].look;
+  tourRun = { round: sp.round };
+  matchReal = settings.realism === 'real';
+  enterGame(); show('netTag', false);
+  roster = [{ look: settings.look, ctrl: 'human' }, { look: opp, ctrl: 'ai', cpu: true }];
+  arena.setStage(sp.stage); setAmbient(arena.stage); crowdFor(arena.stage);
+  buildViews();
+  G.diff = sp.diff;
+  newMatch(false, { mode: '1v1', bestOf: sp.bestOf, target: sp.target, ctrl: roster.map(p => p.ctrl), paddles: paddlesOf(), pads: padsOf(), boosts: boostsOf(), real: matchReal });
+  G.diff = sp.diff;
+  realAids = false; showRealTag(); if (matchReal) camZoom = 0;
+  setTimeout(() => { if (tourRun) banner(`${CUPS[t.cup].name} · ${ROUNDS[sp.round]}`, 'contra ' + opp.name, CUPS[t.cup].color); }, 350);
+}
+function tourOver(won) {
+  const fin = G.bestOf > 1 ? G.games : G.score;
+  const t = tour(), c = CUPS[t.cup], res = reportMatch(won, fin[0], fin[1]);
+  $('overKicker').textContent = `${c.name} · ${res.roundName}`;
+  const msg = res.champion ? `¡Campeón de la ${c.name}!` : res.eliminated ? `Fuera en ${res.roundName.toLowerCase()}` : `A ${ROUNDS[t.round].toLowerCase()}`;
+  const sub = res.champion ? 'Trofeo para tu vitrina' : res.eliminated ? 'Premio por llegar hasta aquí' : 'Sigue en el cuadro';
+  if (res.prize) setTimeout(() => SFX.coin(), 600);
+  return { html: `${res.prize ? `<span class="rw-plus">+${res.prize}</span><svg><use href="#i-coin"/></svg>` : trophySvg(c.color)}<div><b>${msg}</b><span>${sub} · tienes ${PR.coins} Pongcoins</span></div>` };
+}
+// ---------- Desafíos: el partido avisa de lo que pasa ----------
+function daily(ev, n = 1) {
+  if (G.demo) return;
+  for (const d of dailyEvent(ev, n)) { toast(d.bonus ? `¡Los tres desafíos del día! +${d.reward} Pongcoins` : `Desafío completado · ${d.text} · +${d.reward}`, 'ok'); SFX.coin(); refreshCoins(); }
+}
+renderPlayTab();
 refreshStoryPane();
 $('plBack').onclick = () => { show('prelobby', false); SFX.blip(); };
 $('plPads').addEventListener('click', e => {
@@ -488,7 +566,7 @@ setThumbProvider((o, L, key) => {
 const menu = createMenu({
   settings,
   onChange: applySettings,
-  onPlay: () => openPrelobby('cpu'),
+  onPlay: () => (playTab === 'tour' ? tourCta() : openPrelobby('cpu')),
   onStory: () => openStory(),
   blip: () => { initAudio(); SFX.blip(); },
   onLook: nameOnly => {
@@ -744,6 +822,7 @@ $('settingsClose').onclick = () => openSettings(false);
 applyAudioSettings();
 applyQuality();
 function again() {
+  if (tourRun) { tourRun.show = true; return toMenu(); }
   if (storyRun) return storyAgain();
   if (!G.online) return startGame();
   rematch.me = true; netSend({ t: 'rematch' });
@@ -937,6 +1016,8 @@ onEvent((type, d) => {
   }
   if (type === 'hit') {
     lastHitSmash = !!d.smash;
+    if (d.c === 0 && d.smash) daily('smash');
+    if (d.c === 0 && d.grade === 'perfect') daily('perfect');
     if (!G.demo && G.rally >= 8 && G.rally % 4 === 0 && G.rally % 10 !== 0) { SFX.ooh(); arena.hype(0.15); }
     // Online: mi golpe lo decido yo y se lo envío al rival (estado exacto de la bola)
     if (G.online && !d.remote && G.chars[d.c] && !G.chars[d.c].remote) {
@@ -988,6 +1069,7 @@ onEvent((type, d) => {
     if (!G.demo && !G.online && +settings.replays && (G.rally >= 8 || (lastHitSmash && G.rally >= 3) || (closing && G.rally >= 4))) pendingReplay = time + (closing ? 1.45 : 1.0);
     referee.onPoint(d.winner, G.rally);
     if (storyRun) storyRun.pts[d.winner]++;
+    if (d.winner === 0) { daily('pointWin'); if (G.rally >= 10) daily('rallyWin10'); if (d.reason === '¡ACE!' && G.server === 0) daily('ace'); }
     if (G.online && d.auth) netSend({ t: 'pt', w: d.winner, reason: d.reason, score: d.score, games: d.games });
     refreshHUD(); bump('s' + d.winner);
     const w = G.chars[d.winner === 0 ? 0 : 1];
@@ -1015,15 +1097,19 @@ onEvent((type, d) => {
       `<div><b>${G.stats.perfect[0]}</b><span>Perfectos</span></div>` +
       `<div><b>${G.stats.smash[0]}</b><span>Smashes</span></div>` +
       `<div><b>${G.stats.aces[0]}</b><span>Aces</span></div>`;
+    // desafíos del día
+    daily('match'); if (storyRun) daily('story');
+    if (won) { daily('win'); if (!G.online && G.diff >= 2) daily('winHard'); if (G.chars.length === 4) daily('winDoubles'); if (matchReal) daily('winReal'); if (tourRun) daily('winTour'); }
     // Pongcoins: solo para el ganador
-    const sr = storyRun ? storyOver(won) : null;
-    const reward = sr ? sr.coins : won ? matchReward({ online: G.online, diff: G.diff, target: G.target, bestOf: G.bestOf }) : 0;
+    const sr = storyRun ? storyOver(won) : null, tr = tourRun ? tourOver(won) : null;
+    const reward = sr ? sr.coins : tr ? 0 : won ? matchReward({ online: G.online, diff: G.diff, target: G.target, bestOf: G.bestOf }) : 0;
     recordMatch(won, reward); refreshCoins();
-    $('againBtn').querySelector('span').textContent = sr ? sr.label : 'Revancha';
+    $('againBtn').querySelector('span').textContent = sr ? sr.label : tr ? 'Ver el cuadro' : 'Revancha';
     $('menuBtn').querySelector('span').textContent = sr ? 'Mapa' : 'Menú principal';
     const rw = $('overReward'); rw.classList.remove('hidden');
     rw.className = 'reward ' + (won ? 'won' : 'lost') + (sr ? ' story' : '');
-    rw.innerHTML = sr ? sr.html : won
+    if (tr) rw.className = 'reward ' + (won ? 'won' : 'lost') + ' tour';
+    rw.innerHTML = sr ? sr.html : tr ? tr.html : won
       ? `<span class="rw-plus">+${reward}</span><svg><use href="#i-coin"/></svg><div><b>Pongcoins</b><span>Total: ${PR.coins} · gástalas en el vestidor y el Taller</span></div>`
       : `<svg><use href="#i-coin"/></svg><div><b>Sin Pongcoins esta vez</b><span>Solo gana monedas quien gana el partido · tienes ${PR.coins}</span></div>`;
     if (won) setTimeout(() => SFX.coin(), 600);
@@ -1119,6 +1205,7 @@ addEventListener('keydown', e => {
     SFX.blip(); return;
   }
   if (comicOpen()) return;
+  if (tourScreen.isOpen()) { tourScreen.key(e.code); return; }
   if (story.isOpen()) { story.key(e.code); return; }
   if (prelobbyOpen()) {
     if (e.code === 'Enter') prelobbyGo(); else if (e.code === 'Escape') show('prelobby', false);
@@ -1177,6 +1264,7 @@ function uiLayer() {
   if (settingsOpen) return $('settings');
   if (prelobbyOpen()) return $('prelobby');
   if (comicOpen()) return $('comic');
+  if (tourScreen.isOpen()) return $('tour');
   if (story.isOpen()) return $('story');
   if (screen === 'pause') return $('pause');
   if (!$('over').classList.contains('hidden')) return $('over');
@@ -1248,6 +1336,7 @@ function padUI(dt) {
   if (pad.down(BTN.START)) {
     if (layer === $('prelobby')) prelobbyGo();
     else if (layer === $('story')) story.key('Enter');
+    else if (layer === $('tour')) tourScreen.key('Enter');
     else if (layer === $('comic')) comic.next();
     else if (layer === $('pause')) setPause(false);
     else if (layer === $('over')) again();

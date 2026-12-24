@@ -39,6 +39,11 @@ Azotea de un rascacielos · Base Lunar · Polo Norte (pingüinos y auroras) · F
 Coliseo Romano (anillo de arcos con su tramo derrumbado, palco imperial, velario; el juez es el César).
 En online manda el escenario del anfitrión.
 
+### Torneos y desafíos
+*Menú → Jugar* tiene tres pestañas: **Rápido**, **Torneo** y **Desafíos**.
+- **Torneos**: Copa Bronce, Plata y Oro. Cuadro de 8 a eliminación directa (cuartos, semifinal y final en el Pabellón Ponglímpico); la dificultad y el formato suben en cada ronda y los partidos entre CPU se resuelven solos. Premio por ronda alcanzada y trofeo al campeón (se cuentan en tu perfil). El torneo en curso se guarda.
+- **Desafíos diarios**: tres al día (los mismos todo el día), con progreso guardado y Pongcoins al completarlos; +20 extra por hacer los tres.
+
 ### Retransmisión
 - **Repeticiones** a cámara lenta de las jugadas destacadas (peloteo de 8+ golpes, smash ganador, cierre de juego), con dos planos de TV: lateral y a ras de mesa. Se saltan con cualquier tecla, clic o botón; se pueden desactivar en Ajustes. No hay repeticiones online (los dos jugadores irían desacompasados).
 - **Planos de TV**: contraplano del sacador en los puntos de juego/partido y del ganador al cerrar un juego (solo en 3ª persona).

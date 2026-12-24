@@ -281,7 +281,9 @@
     <!-- JUGAR -->
     <div class="pane" data-pane="play">
       <div class="card">
-        <div class="card-head"><h3>Partido rápido</h3></div>
+        <div class="card-head"><h3 id="playTitle">Partido rápido</h3></div>
+        <div class="char-tabs play-tabs" id="playTabs"><button data-t="quick" class="on">Rápido</button><button data-t="tour">Torneo</button><button data-t="daily">Desafíos<i class="pt-dot" id="dailyDot"></i></button></div>
+        <div class="play-body" data-b="quick">
         <div class="vs">
           <div class="vs-side p1">
             <svg class="bean" id="vsBean0" style="color:#FFC629"><use href="#i-bean"/></svg>
@@ -299,6 +301,9 @@
           <div><span>Movimiento</span><b id="factMove">Automático</b></div>
         </div>
         <button class="cta" id="playBtn"><span class="cta-txt">Empezar partido</span><kbd>Enter</kbd></button>
+        </div>
+        <div class="play-body hidden" data-b="tour" id="playTour"></div>
+        <div class="play-body hidden" data-b="daily" id="playDaily"></div>
       </div>
     </div>
 
@@ -508,6 +513,9 @@
 <!-- ================= MODO HISTORIA ================= -->
 <div id="story" class="screen hidden"></div>
 
+<!-- ================= CUADRO DEL TORNEO ================= -->
+<div id="tour" class="screen hidden"></div>
+
 <!-- ================= VIÑETAS DE LA HISTORIA ================= -->
 <div id="comic" class="hidden"></div>
 
@@ -623,7 +631,7 @@
   // la fecha de publicación y cargo todos los módulos del juego con esa marca. window.__BUILD sirve además
   // para avisar en las salas online si dos jugadores tienen versiones distintas.
   (function () {
-    var MODS = ["arena.js","audio.js","character.js","config.js","fanprops.js","fx.js","game.js","gamepad.js","lobby.js","main.js","models.js","net.js","online.js","physics.js","progress.js","referee.js","stages.js","story.js","ui.js","workshop.js"];
+    var MODS = ["arena.js","audio.js","character.js","config.js","fanprops.js","fx.js","game.js","gamepad.js","lobby.js","main.js","models.js","net.js","online.js","physics.js","progress.js","referee.js","stages.js","story.js","tour.js","daily.js","ui.js","workshop.js"];
     function boot(v) {
       window.__BUILD = v;
       var imports = { three: './vendor/three.module.js', 'three/addons/': './vendor/addons/' };
